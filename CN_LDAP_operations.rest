@@ -1,0 +1,26 @@
+LDAP on Coordinating Nodes
+==========================
+
+LDAP is used on the CNs to track environment state information:
+
+- Participating Member Nodes
+- Properties of princpals
+- Groups
+- Identifier reservations
+
+The LDAP schema is located at:
+
+  https://repository.dataone.org/software/cicore/trunk/cn-buildout/dataone-cn-os-core/usr/share/dataone-cn-os-core/debian/ldap/dataone.schema
+
+List Participating Member Nodes
+-------------------------------
+
+Show the whole list with all attributes::
+
+  ldapsearch -H "ldap://localhost" -D "cn=admin,dc=dataone,dc=org" -W -LLL -u \
+    -b "dc=dataone,dc=org" '(objectClass=d1Node)'
+
+List all nodeIds and approval status::
+
+  ldapsearch -H "ldap://localhost" -D "cn=admin,dc=dataone,dc=org" -W -LLL -u \
+    -b "dc=dataone,dc=org" '(objectClass=d1Node)' d1NodeId d1NodeApproved
