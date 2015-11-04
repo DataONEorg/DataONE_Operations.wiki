@@ -19,7 +19,7 @@ The LDAP schema is located at:
 
 The following examples assume the definition::
 
-  CNLDAP="ldapsearch -H ldap://localhost -D cn=admin,dc=dataone,dc=org -W -LLL -u"
+  CNLDAP="-H ldap://localhost -D cn=admin,dc=dataone,dc=org -W"
 
 They also assume that the command is being executed on a CN. To run these commands locally, open an ssh session with port forwarding, like::
 
@@ -27,19 +27,53 @@ They also assume that the command is being executed on a CN. To run these comman
 
 and specify port 3890 for the connection::
 
-  CNLDAP="ldapsearch -H ldap://localhost:3890 -D cn=admin,dc=dataone,dc=org -W -LLL -u"
+  CNLDAP="-H ldap://localhost:3890 -D cn=admin,dc=dataone,dc=org -W -LLL"
 
 
 Environment Nodes
 -----------------
 
+Listing Nodes
+~~~~~~~~~~~~~
+
 Show the whole list with all attributes::
 
-  ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1Node)'
+  ldapsearch ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1Node)'
 
 List all nodeIds and approval status::
 
-  ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1Node)' d1NodeId d1NodeApproved
+  ldapsearch ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1Node)' d1NodeId d1NodeApproved
+
+Show properties and registered services of a node::
+
+  NODEID="urn:node:mnDevUNM1"
+  ldapsearch ${CNLDAP} -b 'dc=dataone,dc=org' "(d1NodeId=${NODEID})"
+
+
+Approve / Un-approve Node
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Approve a Node::
+  
+  tmpfile=/tmp/nodeup.ldif
+  NODEID="urn:node:mnTestDRYAD"
+  echo "dn: cn=${NODEID},dc=dataone,dc=org" > ${tmpfile}
+  echo "changetype: modify" >> ${tmpfile}
+  echo "replace: d1NodeApproved" >> ${tmpfile}
+  echo "d1NodeApproved: TRUE" >> ${tmpfile}
+  cat ${tmpfile}
+  ldapmodify ${CNLDAP} -f ${tmpfile}
+
+Un-approve a Node::
+  
+  NODEID="urn:node:mnTestDRYAD"
+  tmpfile=/tmp/nodeup.ldif
+  echo "dn: cn=${NODEID},dc=dataone,dc=org" > ${tmpfile}
+  echo "changetype: modify" >> ${tmpfile}
+  echo "replace: d1NodeApproved" >> ${tmpfile}
+  echo "d1NodeApproved: FALSE" >> ${tmpfile}
+  cat ${tmpfile}
+  ldapmodify ${CNLDAP} -f ${tmpfile}
 
 
 Principals in Environment
@@ -47,7 +81,7 @@ Principals in Environment
 
 Show the whole list of principals that have authenticated in an environment::
 
-  ${CNLDAP} -b "dc=org" '(objectClass=d1Principal)'
+  ldapsearch ${CNLDAP} -b "dc=org" '(objectClass=d1Principal)'
 
 
 Groups in an Environment
@@ -55,7 +89,7 @@ Groups in an Environment
 
 List the entries::
 
-  ${CNLDAP} -b "dc=org" '(objectClass=d1Group)'
+  ldapsearch ${CNLDAP} -b "dc=org" '(objectClass=d1Group)'
 
 
 Reserved Identifiers
@@ -63,15 +97,15 @@ Reserved Identifiers
 
 List the entries::
 
-  ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1reservation)'
+  ldapsearch ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1reservation)'
 
 List only the identifiers::
 
-  ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1reservation)' identifier | \ 
+  ldapsearch ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1reservation)' identifier | \ 
     awk -F": " '$1 == "identifier" {print$2}'
 
 Count the reserved identifiers::
 
-  ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1reservation)' identifier | \
+  ldapsearch ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1reservation)' identifier | \
     awk -F": " '$1 == "identifier" {print$2}' | \
     wc -l
