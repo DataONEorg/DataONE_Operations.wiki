@@ -1,18 +1,17 @@
 LDAP on Coordinating Nodes
 ==========================
 
+.. contents::
+
+Background
+----------
+
 LDAP is used on the CNs to track environment state information:
 
 - Participating Member Nodes
 - Properties of princpals
 - Groups
 - Identifier reservations
-
-.. contents::
-
-
-Background
-----------
 
 The LDAP schema is located at:
 
