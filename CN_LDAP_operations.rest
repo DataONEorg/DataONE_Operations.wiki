@@ -8,6 +8,12 @@ LDAP is used on the CNs to track environment state information:
 - Groups
 - Identifier reservations
 
+.. contents::
+
+
+Background
+----------
+
 The LDAP schema is located at:
 
   https://repository.dataone.org/software/cicore/trunk/cn-buildout/dataone-cn-os-core/usr/share/dataone-cn-os-core/debian/ldap/dataone.schema
@@ -15,6 +21,15 @@ The LDAP schema is located at:
 The following examples assume the definition::
 
   CNLDAP="ldapsearch -H ldap://localhost -D cn=admin,dc=dataone,dc=org -W -LLL -u"
+
+They also assume that the command is being executed on a CN. To run these commands locally, open an ssh session with port forwarding, like::
+
+  ssh -L3890:localhost:389 cn-dev-ucsb-2.test.dataone.org
+
+and specify port 3890 for the connection::
+
+  CNLDAP="ldapsearch -H ldap://localhost:3890 -D cn=admin,dc=dataone,dc=org -W -LLL -u"
+
 
 List Environment Nodes
 ----------------------
@@ -33,5 +48,10 @@ List Principals in Environment
 
 Show the whole list of principals that have authenticated in an environment::
 
-    ${CNLDAP} -b "dc=org" '(objectClass=d1Principal)'
+  ${CNLDAP} -b "dc=org" '(objectClass=d1Principal)'
 
+
+List Groups in an Environment
+-----------------------------
+
+  ${CNLDAP} -b "dc=org" '(objectClass=d1Group)'
