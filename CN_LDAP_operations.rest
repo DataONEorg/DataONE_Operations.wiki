@@ -31,8 +31,8 @@ and specify port 3890 for the connection::
   CNLDAP="ldapsearch -H ldap://localhost:3890 -D cn=admin,dc=dataone,dc=org -W -LLL -u"
 
 
-List Environment Nodes
-----------------------
+Environment Nodes
+-----------------
 
 Show the whole list with all attributes::
 
@@ -43,15 +43,36 @@ List all nodeIds and approval status::
   ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1Node)' d1NodeId d1NodeApproved
 
 
-List Principals in Environment
-------------------------------
+Principals in Environment
+-------------------------
 
 Show the whole list of principals that have authenticated in an environment::
 
   ${CNLDAP} -b "dc=org" '(objectClass=d1Principal)'
 
 
-List Groups in an Environment
------------------------------
+Groups in an Environment
+------------------------
+
+List the entries::
 
   ${CNLDAP} -b "dc=org" '(objectClass=d1Group)'
+
+
+Reserved Identifiers
+--------------------
+
+List the entries::
+
+  ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1reservation)'
+
+List only the identifiers::
+
+  ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1reservation)' identifier | \ 
+    awk -F": " '$1 == "identifier" {print$2}'
+
+Count the reserved identifiers::
+
+  ${CNLDAP} -b 'dc=dataone,dc=org' '(objectClass=d1reservation)' identifier | \
+    awk -F": " '$1 == "identifier" {print$2}' | \
+    wc -l
