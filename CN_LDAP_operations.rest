@@ -27,7 +27,7 @@ They also assume that the command is being executed on a CN. To run these comman
 
 and specify port 3890 for the connection::
 
-  CNLDAP="-H ldap://localhost:3890 -D cn=admin,dc=dataone,dc=org -W -LLL"
+  CNLDAP="-H ldap://localhost:3890 -D cn=admin,dc=dataone,dc=org -W"
 
 
 Environment Nodes
@@ -67,7 +67,7 @@ Approve a Node::
 Un-approve a Node::
   
   NODEID="urn:node:mnTestDRYAD"
-  tmpfile=/tmp/nodeup.ldif
+  tmpfile=/tmp/nodedown.ldif
   echo "dn: cn=${NODEID},dc=dataone,dc=org" > ${tmpfile}
   echo "changetype: modify" >> ${tmpfile}
   echo "replace: d1NodeApproved" >> ${tmpfile}
@@ -79,9 +79,29 @@ Un-approve a Node::
 Principals in Environment
 -------------------------
 
+List Principals
+~~~~~~~~~~~~~~~
+
 Show the whole list of principals that have authenticated in an environment::
 
   ldapsearch ${CNLDAP} -b "dc=org" '(objectClass=d1Principal)'
+
+
+Remove an Account Mapping
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+::
+
+  DN="CN=Dave Vieglais A335,O=Google,C=US,DC=cilogon,DC=org"
+  MAPPING="CN=David Vieglais A2105,O=University of Kansas,C=US,DC=cilogon,DC=org"
+  tmpfile=/tmp/mapping.ldif
+  echo "dn: ${DN}" > ${tmpfile}
+  echo "changetype: modify" >> ${tmpfile}
+  echo "delete: equivalentIdentity" >> ${tmpfile}
+  echo "equivalentIdentity: ${MAPPING}" >> ${tmpfile}
+  cat ${tmpfile}
+  ldapmodify ${CNLDAP} -f ${tmpfile}
+  
 
 
 Groups in an Environment
