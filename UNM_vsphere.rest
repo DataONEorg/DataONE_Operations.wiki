@@ -5,7 +5,7 @@ Connecting to vSphere
 ---------------------
 
 1. Connect to the UNM VPN (unless on campus). This requires Java.
-2. Visit libconn.unm.edu using a browser that supports Flash
+2. Visit libcon.unm.edu using a browser that supports Flash
 3. Connect to the web interface. Authenticate using the UNMNetID. The username must be be entered as "colleges\USERNAME".
 
 Create VM From Template
@@ -31,7 +31,7 @@ From the terminal prompt:
 1. ``sudo apt-get update``
 2. ``sudo apt-get dist-upgrade``
 3. Reboot.
-4. Open the [Google Sheet](http://bit.ly/DataONE_Servers) that lists the servers, and select the next IP address in the range available, adding an entry to describe the new server.
+4. Open the "Google Sheet":http://bit.ly/DataONE_Servers that lists the servers, and select the next IP address in the range available, adding an entry to describe the new server.
 5. SSH back to the machine after reboot, then ``sudo apt-get autoremove``
 6. Edit ``/etc/network/interfaces`` and set the new ip address from step 4::
 
