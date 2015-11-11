@@ -1,0 +1,27 @@
+Activities with vSphere at UNM
+==============================
+
+Connecting to vSphere
+---------------------
+
+1. Connect to the UNM VPN (unless on campus). This requires Java.
+2. Visit libconn.unm.edu using a browser that supports Flash
+3. Connect to the web interface. Authenticate using the UNMNetID. The username must be be entered as "colleges\USERNAME".
+
+Create VM From Template
+-----------------------
+
+Once connected to vSphere, you should see a couple of VM Templates. These are just cloned from VMs that have been built from Ubuntu ISO images and are preconfigured with user accounts, vmware tools, and ufw blocking everything except port 22.
+
+The image "Ubuntu-14.04_140GB_4CPU_4GB-20150716_IP55" is a clone of an Ubuntu server, 14.04 LTS that deploys with 140GB of disk space, 4 cores, and 4GB of RAM. Cores and RAM can be easily configured during deployment to a new VM. Note that the DataONE virtual network uses static IP addresses. This image is configured with the address 64.106.40.55 and *must* be reconfigured after deploying to a VM, otherwise there will be address conflicts next time a VM is deployed from the image.
+
+1. From the vCenter home, navigate to "VMs and Templates", "VM Templates", then select the image to deploy.
+2. Select "Deploy to a new virtual machine"
+3. Give the machine a name (typically the full dns name for the machine). The location for the virtual machine will be "LIBCON.colleges.ad.unm.edu/UL-ART/DataONE". Next.
+4. Select either CARC or Central IT for the deployment location. CARC is a good place for test instances as these hosts do experience periodic downtime. Central IT should be selected for any production systems. Next.
+5. The disk format should be same as source (Thin Provision). It's OK to let vSphere figure out the storage choice. Next.
+6. If the VM specs are to be reconfigured, select "Customize this virtual machine's hardware". Next.
+7. Change the specs if necessary, being cognizant that this is a shared hosting environment. Next.
+8. Click Finish.
+
+Once the VM image is made, fire it up and ssh to it's address: ``64.106.40.55``
