@@ -6,7 +6,7 @@ Connecting to vSphere
 
 1. Connect to the UNM VPN (unless on campus). This requires Java.
 2. Visit libcon.unm.edu using a browser that supports Flash
-3. Connect to the web interface. Authenticate using the UNMNetID. The username must be be entered as "colleges\USERNAME".
+3. Connect to the web interface. Authenticate using the UNMNetID. The username must be be entered as "colleges\\USERNAME".
 
 Create VM From Template
 -----------------------
