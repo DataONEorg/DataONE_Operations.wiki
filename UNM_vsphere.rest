@@ -63,7 +63,7 @@ From the terminal prompt:
 8. Edit ``/etc/hostname`` and set the new hostname.
 9. Reboot.
 
-The basic server setup should now be complete.
+The basic server setup should now be complete and can be accessed via SSH to the new address.
 
 
 .. _Google Sheet: http://bit.ly/DataONE_Servers
