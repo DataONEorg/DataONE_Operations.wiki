@@ -25,3 +25,44 @@ The image "Ubuntu-14.04_140GB_4CPU_4GB-20150716_IP55" is a clone of an Ubuntu se
 8. Click Finish.
 
 Once the VM image is made, fire it up and ssh to it's address: ``64.106.40.55``
+
+From the terminal prompt:
+
+1. ``sudo apt-get update``
+2. ``sudo apt-get dist-upgrade``
+3. Reboot.
+4. Open the Google Sheet that lists the servers, and select the next IP address in the range available, adding an entry to describe the new server.
+5. SSH back to the machine after reboot, then ``sudo apt-get autoremove``
+6. Edit ``/etc/network/interfaces`` and set the new ip address from step 4::
+
+     auto lo
+     iface lo inet loopback
+
+     # The primary network interface
+     auto eth0
+     iface eth0 inet static
+   	address 64.106.40.55     <--- Change the IP address
+	netmask 255.255.255.192
+	network 64.106.40.0
+	broadcast 64.106.40.63
+	gateway 64.106.40.1
+	# dns-* options are implemented by the resolvconf package, if installed
+	dns-nameservers 8.8.8.8 8.8.4.4
+	dns-search dataone.org
+
+7. Edit ``/etc/hosts`` and set the ip address, fqdn hostname, and the machine name (i.e. the hostname minus the DNS portion)::
+
+     127.0.0.1	localhost
+     64.106.40.55	ubuntu-14-04.dataone.org ubuntu-14-04   <--- Edit this line
+
+     # The following lines are desirable for IPv6 capable hosts
+     ::1     localhost ip6-localhost ip6-loopback
+     ff02::1 ip6-allnodes
+     ff02::2 ip6-allrouters
+
+8. Edit ``/etc/hostname`` and set the new hostname.
+9. Reboot.
+
+The basic server setup should now be complete.
+
+
