@@ -13,6 +13,8 @@ LDAP is used on the CNs to track environment state information:
 - Groups
 - Identifier reservations
 
+Entries in LDAP are managed primarily through the DataONE Coordinating Node Service APIs. Direct manipulation of LDAP is only necessary for some administrative actions.
+
 The LDAP schema is located at:
 
   https://repository.dataone.org/software/cicore/trunk/cn-buildout/dataone-cn-os-core/usr/share/dataone-cn-os-core/debian/ldap/dataone.schema
