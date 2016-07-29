@@ -1,0 +1,14 @@
+Three hazelcast clusters are used by the Coordinating Nodes.
+
+An easy way to check membership in a cluster is to use the REST interface::
+
+  $ curl "http://localhost:5701/hazelcast/rest/cluster"
+  Cluster [3] {
+	Member [128.111.54.76]:5701 this
+	Member [64.106.40.8]:5701
+	Member [160.36.13.151]:5701
+  }
+
+  ConnectionCount: 5
+  AllConnectionCount: 3
+
