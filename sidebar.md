@@ -1,1 +1,1 @@
-<<globalTOC>>
+<<GlobalTOC()>>
