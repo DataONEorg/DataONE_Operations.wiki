@@ -18,7 +18,7 @@ Content Organization
   - Accounts and Access
   - [[Systems|/systems/Home]]
 
-    - [DNS|/systems/DNS]]
+    - [[DNS|/systems/DNS]]
 
   - Coordinating Nodes
   - Member Nodes
