@@ -35,7 +35,7 @@ Coordinating nodes will be named with a pattern of::
 where:
 
   :<env>:
-    An indicator of the :doc:`environment<environments>` in which the node
+    An indicator of the `environments<environments>`_ in which the node
     will be participating. For example, "dev" for development, "sandbox" for
     the sandbox, and "stage" for staging. No environment indicator implies
     participation in the production environment.
@@ -49,3 +49,4 @@ where:
     An identifier to distinguish between multiple hardware CNs at an
     institution. For example "1".
 
+.. _environments: /environments
