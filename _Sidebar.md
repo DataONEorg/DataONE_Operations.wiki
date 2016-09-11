@@ -1,8 +1,8 @@
 Contents
 ========
 
-* Home
-* Systems
+* [[Home]]
+* [[Systems]]
 * Accounts
 * Monitoring
 * Coordinating Nodes
