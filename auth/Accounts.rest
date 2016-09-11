@@ -1,0 +1,11 @@
+Project accounts in DataONE are managed in the LDAP directory operated out of NCEAS.
+
+Shell Access
+------------
+
+- LDAP entry
+- LDAP entry properties
+- Server Config
+- Public Key
+
+
