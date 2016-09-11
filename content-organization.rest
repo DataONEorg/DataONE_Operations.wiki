@@ -1,4 +1,7 @@
-- Architecture Documentation
+Content Organization
+====================
+
+- [Architecture Documentation|https://purl.dataone.org/architecture]
 - Implementors Documentation
 - Operations Documentation
 - Project 
