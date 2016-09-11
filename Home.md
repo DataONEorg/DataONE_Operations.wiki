@@ -1,11 +1,6 @@
 DataONE Operations Notes
 ========================
 
-<<AllPages()>>
+<<GlobalTOC()>>
 
-Contents
-========
-
-* [UNM vSphere VM Creation](UNM_vsphere)
-* [Jenkins Topics](Jenkins)
 
