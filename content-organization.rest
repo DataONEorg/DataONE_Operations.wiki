@@ -3,7 +3,7 @@ Content Organization
 
 - [[Architecture Documentation|https://purl.dataone.org/architecture]]
 - Implementors Documentation
-- Operations Documentation
+- [[Operations Documentation|https://github.com/DataONEorg/DataONE_Operations/wiki]]
 - Project 
 
   - Calendar
