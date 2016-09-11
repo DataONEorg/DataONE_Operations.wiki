@@ -1,5 +1,5 @@
 DataONE Systems
 ===============
 
-<<GlobalTOC()>>
+[[TOC()]]
 
