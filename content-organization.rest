@@ -2,7 +2,17 @@ Content Organization
 ====================
 
 - [[Architecture Documentation|https://purl.dataone.org/architecture]]
+
+  - DataONE Types
+  - Member Node APIs
+  - Coordinating Node APIs
+
 - Implementors Documentation
+
+  - Clients
+  - Member Nodes
+  - Coordinating Nodes
+
 - [[Operations Documentation|https://github.com/DataONEorg/DataONE_Operations/wiki]]
 - Project 
 
