@@ -1,7 +1,10 @@
 - Architecture Documentation
+- Implementors Documentation
 - Operations Documentation
 - Project 
 
   - Calendar
-  - Meeting Notes
+  - Plans
+  - People
+  - Event Notes
   - Log
