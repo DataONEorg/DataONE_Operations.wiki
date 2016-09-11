@@ -16,7 +16,10 @@ Content Organization
 - [[Operations Documentation|https://github.com/DataONEorg/DataONE_Operations/wiki]]
 
   - Accounts and Access
-  - Systems
+  - [[Systems|/systems/Home]]
+
+    - [DNS|/systems/DNS]]
+
   - Coordinating Nodes
   - Member Nodes
 
