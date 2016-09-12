@@ -6,14 +6,6 @@ service components to support development, testing, and operation of the DataONE
 infrastructure. Four environments are defined: *dev*, *sandbox*, *staging* and
 *production*, and these are described below.
 
-:TODO: 
-
-  - Need someone responsible for each environment
-
-  - Staging is a copy of production, but need a process for adding member node
-    registrations without invoking replication or any interactions that
-    influence the member node copy of object metadata
-
 
 Dev Environment
 ---------------
