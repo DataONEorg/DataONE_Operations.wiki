@@ -297,7 +297,7 @@ See the `DataONE Certificate Authority project <dataoneca>`_ for more details.
 
 
 
-.. _ENV_FQDN:
+.. _env_fqdn:
 
 Server FQDN Certificate (ENV_FQDN)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
