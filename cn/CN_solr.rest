@@ -9,8 +9,8 @@ The Solr implementation use Solr 4 cloud.
 
 
 
-Create the Solr Cloud on the CN Cluster
----------------------------------------
+Setup CN Solr Cloud
+-------------------
 
 A service provided currently by the DataONE cn_common component is a layer for
 reporting audit issues to an audit log.  This audit log is currently implemented
