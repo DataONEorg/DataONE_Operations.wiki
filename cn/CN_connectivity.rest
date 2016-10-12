@@ -17,7 +17,7 @@ In summary:
 ================ ================ ============= ====================
 Service          Ports            Secured By    Using
 ================ ================ ============= ====================
-LDAP             389              TLS           ENV_FQDN_
+LDAP             389              TLS           `ENV_FQDN <Server FQDN Certificate (ENV_FQDN)>`_
 PostgreSQL       5432             SSL           :ref:`WILDCARD` (copy or link)      
 Hazelcast        5701, 5702, 5703 Firewall      
 HTTP             80               No            
