@@ -19,15 +19,15 @@ A link to ENV_CHAIN_
 ================ ================ ============= ====================
 Service          Ports            Secured By    Using
 ================ ================ ============= ====================
-LDAP             389              TLS           :ref:`ENV_FQDN`
-PostgreSQL       5432             SSL           :ref:`WILDCARD` (copy or link)      
+LDAP             389              TLS           ENV_FQDN_
+PostgreSQL       5432             SSL           WILDCARD_ (copy or link)      
 Hazelcast        5701, 5702, 5703 Firewall      
 HTTP             80               No            
-HTTPS            443              TLS           :ref:`WILDCARD`
+HTTPS            443              TLS           WILDCARD_
 Solr (v2)        8983             Uses apache   TBD
 Zookeeper (v2)   9983             SSL           TBD
-DataONE Services 443              TLS           :ref:`ENV_CLIENT`
-Portal-CILogon   443              TLS           :ref:`CILOGON_KEY`
+DataONE Services 443              TLS           ENV_CLIENT_
+Portal-CILogon   443              TLS           CILOGON_KEY_
 ================ ================ ============= ====================
 
 
