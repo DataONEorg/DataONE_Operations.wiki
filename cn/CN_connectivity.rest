@@ -114,7 +114,7 @@ The Apache HTTP server provides the HTTP(S) service for Coordinating Nodes and
 services all DataONE client interactions. This service is Internet facing, and
 provides a layer of isolation between the Internet and applications running
 under Tomcat or other containers. All DataONE services operate through HTTPS
-which on the Coordinating Nodes, is configured to use the :ref:`WILDCARD`
+which on the Coordinating Nodes, is configured to use the WILDCARD_
 certificate to establish secure communications. The service is configured
 primarily through two files::
 
@@ -167,7 +167,7 @@ Portal and CILogon
 ~~~~~~~~~~~~~~~~~~
 
 The portal application retrieves a user's client certificate from CILogon after
-authentication. A public key is generated using the :ref:`WILDCARD` certificate
+authentication. A public key is generated using the WILDCARD_ certificate
 during the ``dataone-cn-portal`` installation process. See
 :doc:`maintenance/cilogon_portal_setup`.
 
@@ -178,7 +178,6 @@ Certificates
 Several channels of communication must be secured on CNs to enable normal
 operations and interactions between local and remove systems. Different
 certificates, keys, and signing authorities are used.
-
 
 .. list-table::
    :widths: 5 8 4 17
