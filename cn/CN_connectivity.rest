@@ -68,7 +68,7 @@ user experience consistency across the Coordinating Nodes. See the
   /var/lib/postgresql/9.1/main/server.crt
   /var/lib/postgresql/9.1/main/server.key
 
-The ``server.crt`` is a copy of the :ref:`WILDCARD`, similarly for 
+The ``server.crt`` is a copy of the WILDCARD_, similarly for 
 the key.
 
 .. Note:: Can we just symlink these to the actual certificate files?
@@ -189,7 +189,7 @@ certificates, keys, and signing authorities are used.
      - /etc/ssl/certs/
      - LDAP, DataONE Services
      - The certificate authority chain for the respective DataONE environment 
-       used to sign the :ref:`ENV_FQDN` and the :ref:`ENV_CLIENT`.
+       used to sign the ENV_FQDN_ and the ENV_CLIENT_.
    * - ENV_FQDN_ .pem  
      - /etc/dataone/client/certs/
      - LDAP
@@ -205,13 +205,13 @@ certificates, keys, and signing authorities are used.
      - HTTPS, PostgreSQL, Portal-CILogon
      - The :ref:`wild card certificate <WILDCARD>` is a commercially provided
        certificate with a subject that represents the wild card domain for the
-       respective DataONE environment. For production this will be 
+       respective DataONE environment. For ``production`` this will be 
        ``*.dataone.org`` and for test environments, this will be 
        ``*.test.dataone.org``.
-   * - :ref:`WILDCARD <WILDCARD>`.key 
+   * - WILDCARD_ .key 
      - /etc/ssl/private/
      - HTTPS, PostgreSQL
-     - The key for the :ref:`WILDCARD`.
+     - The key for the WILDCARD_.
    * - :ref:`WILDCARD_CHAIN <WILDCARD>`.crt
      - /etc/ssl/certs/
      - HTTPS, PostgreSQL, Portal-CILogon
