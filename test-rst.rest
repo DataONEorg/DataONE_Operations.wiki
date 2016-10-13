@@ -1,0 +1,13 @@
+Testing Some RST Syntax
+=======================
+
+
+This is a link target:
+
+_`target`
+
+
+This is a link to the target:
+
+target_
+
