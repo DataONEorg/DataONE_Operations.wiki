@@ -14,8 +14,6 @@ Services and Ports
 
 In summary:
 
-A link to ENV_CHAIN_
-
 ================ ================ ============= ====================
 Service          Ports            Secured By    Using
 ================ ================ ============= ====================
