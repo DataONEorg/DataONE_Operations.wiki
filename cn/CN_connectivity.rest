@@ -25,7 +25,7 @@ HTTPS            443              TLS           WILDCARD_
 Solr (v2)        8983             Uses apache   TBD
 Zookeeper (v2)   9983             SSL           TBD
 DataONE Services 443              TLS           ENV_CLIENT_
-Portal-CILogon   443              TLS           CILOGON_KEY_
+Portal-CILogon   443              TLS           CILOGON_KEY_ 
 ================ ================ ============= ====================
 
 
