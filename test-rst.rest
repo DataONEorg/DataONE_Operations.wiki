@@ -11,3 +11,10 @@ This is a link to the target:
 
 target_
 
+A code block?
+
+.. code-block:: xml
+
+   <doc>
+     <an>element</an>
+   </doc>
