@@ -199,11 +199,11 @@ certificates, keys, and signing authorities are used.
    * - ENV_FQDN_ .key
      - /etc/dataone/client/private/
      - LDAP
-     - The key for the :ref:`ENV_FQDN`.
-   * - :ref:`WILDCARD <WILDCARD>`.crt 
+     - The key for the ENV_FQDN_.
+   * - WILDCARD_.crt 
      - /etc/ssl/certs/
      - HTTPS, PostgreSQL, Portal-CILogon
-     - The :ref:`wild card certificate <WILDCARD>` is a commercially provided
+     - The `wild card certificate <WILDCARD>`_ is a commercially provided
        certificate with a subject that represents the wild card domain for the
        respective DataONE environment. For ``production`` this will be 
        ``*.dataone.org`` and for test environments, this will be 
@@ -212,25 +212,25 @@ certificates, keys, and signing authorities are used.
      - /etc/ssl/private/
      - HTTPS, PostgreSQL
      - The key for the WILDCARD_.
-   * - :ref:`WILDCARD_CHAIN <WILDCARD>`.crt
+   * - `WILDCARD_CHAIN <WILDCARD>`_ .crt
      - /etc/ssl/certs/
      - HTTPS, PostgreSQL, Portal-CILogon
      - The certificate authority chain issued by the commercial provider of the
-       :ref:`WILDCARD certificate <WILDCARD>`. Note that this *may* be different
+       `WILDCARD certificate <WILDCARD>`_ . Note that this *may* be different
        between production and test environments depending on the certificate
        provider and the timing of acquisition.
-   * - :ref:`ENV_CLIENT <ENV_CLIENT>`.pem 
+   * - ENV_CLIENT_ .pem 
      - /etc/dataone/client/private/
      - DataONE Services
-     - The :ref:`client certificate <ENV_CLIENT>` used to identify the node. The
+     - The `client certificate <ENV_CLIENT>`_ used to identify the node. The
        certificate subject is the nodeId, and the certificate is signed by the
-       :ref:`ENV_CHAIN` for the respective environment.
-   * - :ref:`CILOGON_KEY <CILOGON_KEY>`.publickey
+       ENV_CHAIN_ for the respective environment.
+   * - `CILOGON_KEY <CILOGON_KEY>`_ .publickey
      - /etc/ssl/certs/
      - Portal
      - A public key used by the Portal application to retrieve the client 
        certificate from the CILogon service once a user has authenticated.
-   * - :ref:`CILOGON_KEY <CILOGON_KEY>`.pk8
+   * - CILOGON_KEY_ .pk8
      - /etc/ssl/private/
      - Portal
      - The private portion of the public key used by the Portal application to 
