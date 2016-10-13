@@ -14,6 +14,8 @@ Services and Ports
 
 In summary:
 
+A link to ENV_CHAIN_
+
 ================ ================ ============= ====================
 Service          Ports            Secured By    Using
 ================ ================ ============= ====================
@@ -274,11 +276,10 @@ The following script will examine the known locations for certificates on the CN
 and check their status.
 
 
+.. ENV_CHAIN
 
-.. _ENV_CHAIN:
-
-DataONE Certificate Authority (ENV_CHAIN)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+DataONE Certificate Authority (_`ENV_CHAIN`)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The certificate authority chain for the respective DataONE environment used
 to sign the :ref:`ENV_FQDN` and the :ref:`ENV_CLIENT` certificates.
