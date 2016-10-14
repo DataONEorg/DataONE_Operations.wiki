@@ -1,6 +1,4 @@
-DataONE Operations Notes
-========================
+# DataONE Operations Notes
 
-<<GlobalTOC()>>
-
+<<GlobalTOC("All pages")>>
 
