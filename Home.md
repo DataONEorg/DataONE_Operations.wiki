@@ -2,10 +2,10 @@
 
 ## Coordinating Node Topics
 
-* [[CN_Connectivity]]
+* [[Connectivity and Certificates|CN_Connectivity]]
 * [[CN_Hazelcast]]
-* [[CN_LDAP_Operations]]
-* [[CN_solr]]
+* [[LDAP on Coordinating Nodes|CN_LDAP_Operations]]
+* [[Solr on CNs|CN_solr]]
 
 ## General Systems Topics
 
