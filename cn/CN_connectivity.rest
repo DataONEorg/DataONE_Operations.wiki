@@ -185,21 +185,7 @@ certificates, keys, and signing authorities are used.
      - Location
      - Used By
      - Description
-   * - ENV_CHAIN_.crt
-     - /etc/ssl/certs/
-     - LDAP, DataONE Services
-     - The certificate authority chain for the respective DataONE environment 
-       used to sign the ENV_FQDN_ and the ENV_CLIENT_.
-   * - ENV_FQDN_.pem  
-     - /etc/dataone/client/certs/
-     - LDAP
-     - A `certificate signed by the DataONE Certificate Authority of the
-       respective environment <ENV_FQDN>`_. The subject of the certificate is the
-       fully qualified domain name for the server.
-   * - ENV_FQDN_ .key
-     - /etc/dataone/client/private/
-     - LDAP
-     - The key for the ENV_FQDN_.
+
 
 Server Wild Card Certificate (_`WILDCARD`)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -250,6 +236,8 @@ DataONE Certificate Authority (_`ENV_CHAIN`)
 The certificate authority chain for the respective DataONE environment used
 to sign the ENV_FQDN_ and the ENV_CLIENT_ certificates.
 
+:Used By: LDAP, DataONE Services
+
 **Test Environments**
 
 :Chain: ``/etc/ssl/certs/DataONETestCAChain.crt``
@@ -261,7 +249,6 @@ to sign the ENV_FQDN_ and the ENV_CLIENT_ certificates.
 See the `DataONE Certificate Authority project <dataoneca>`_ for more details.
 
 .. _dataoneca: https://repository.dataone.org/software/tools/trunk/ca/
-
 
 
 Server FQDN Certificate (_`ENV_FQDN`)
@@ -278,6 +265,7 @@ wild card certificate.
 :Chain: ``/etc/ssl/certs/DataONETestCAChain.crt``
 :Certificate: ``/etc/dataone/client/certs/cn-dev-unm-1.test.dataone.org.pem``
 :Key: ``/etc/dataone/client/private/cn-dev-unm-1.test.dataone.org.key``
+:Used By: LDAP
 
 To generate the certificate:
 
