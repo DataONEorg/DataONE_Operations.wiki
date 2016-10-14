@@ -241,9 +241,22 @@ certificates, keys, and signing authorities are used.
 Server Wild Card Certificate (_`WILDCARD`)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The wild card certificate is a commercially provided certificate with a subject
-that represents the wild card domain for the respective DataONE environment. For
-production this will be ``*.dataone.org`` and for test environments, this will
+:item: /etc/ssl/certs/WILDCARD_.crt 
+:used by: HTTPS, PostgreSQL, Portal-CILogon
+
+The `wild card certificate <WILDCARD>`_ is a commercially provided certificate with a subject that represents the wild card domain for the respective DataONE environment. For the Production environment this is ``*.dataone.org`` and for test environments, this is ``*.test.dataone.org``.
+
+:item: /etc/ssl/private/WILDCARD.key 
+:used by: HTTPS, PostgreSQL
+
+The key for the WILDCARD.
+
+:item: /etc/ssl/certs/WILDCARD_CHAIN.crt
+:used by: HTTPS, PostgreSQL, Portal-CILogon
+
+The certificate authority chain issued by the commercial provider of the WILDCARD certificate. Note that this *may* be different between production and test environments depending on the certificate provider and the timing of acquisition.
+
+The wild card certificate is a commercially provided certificate with a subject that represents the wild card domain for the respective DataONE environment. For production this will be ``*.dataone.org`` and for test environments, this will
 be ``*.test.dataone.org``.
 
 **Test Environments**
@@ -260,9 +273,7 @@ be ``*.test.dataone.org``.
 :Certificate: ``/etc/ssl/certs/_.dataone.org.crt``
 :Key: ``/etc/ssl/private/_.dataone.org.key``
 
-
-Checking the server certificate. You can save this script locally as
-"check_cn_certs" and execute it using the command::
+Checking the server certificate. You can save this script locally as "check_cn_certs" and execute it using the command::
 
   ssh some.cn.address "bash -s"  -- < ./check_cn_certs
 
