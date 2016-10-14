@@ -2,9 +2,9 @@ Contents
 ========
 
 * [[Home]]
+* [[Coordinating Nodes|cn/cn_home]]
+* [[Member Nodes|mn/mn_home]]
 * [[Systems|systems/Home]]
-* [[Accounts|auth/Home]]
-* [[Coordinating Nodes|cn/Home]]
-* [[Member Nodes|mn/Home]]
+* [[Accounts|auth/auth_home]]
 
 
