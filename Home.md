@@ -1,4 +1,10 @@
 # DataONE Operations Notes
 
-<<GlobalTOC("All pages")>>
+## Coordinating Node Topics
+
+* [[CN_Connectivity]]
+
+## General Systems Topics
+
+
 
