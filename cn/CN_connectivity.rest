@@ -129,10 +129,10 @@ which contains the following certificate references::
   SSLCertificateChainFile /etc/ssl/certs/{WILDCARD_CHAIN}.crt
   SSLCACertificateFile    /etc/ssl/certs/{ENV_CHAIN}.crt
 
-The SSLCertificateFile, SSLCertificateKeyFile and SSLCertificateChainFile
-entries are all used to establish TLS. The SSLCACertificateFile is used to
-verify the client certificate provided by clients when establishing
-authenticated connections.
+The ``SSLCertificateFile``, ``SSLCertificateKeyFile`` and
+``SSLCertificateChainFile`` entries are all used to establish TLS. The
+``SSLCACertificateFile`` is used to verify the client certificate provided by
+clients when establishing authenticated connections.
 
 
 Solr and Zookeeper (v2)
@@ -140,8 +140,8 @@ Solr and Zookeeper (v2)
 
 .. Note:: These services are for Version 2.x infrastructure
 
-:Port: 8983 (perhaps not, likely to be over apache 443)
-:Port: 9983
+:Port: 8983  Solr web interface, not accessible externally.
+:Port: 9983  
 
 :: 
 
@@ -185,12 +185,12 @@ certificates, keys, and signing authorities are used.
      - Location
      - Used By
      - Description
-   * - ENV_CHAIN_ .crt
+   * - ENV_CHAIN_.crt
      - /etc/ssl/certs/
      - LDAP, DataONE Services
      - The certificate authority chain for the respective DataONE environment 
        used to sign the ENV_FQDN_ and the ENV_CLIENT_.
-   * - ENV_FQDN_ .pem  
+   * - ENV_FQDN_.pem  
      - /etc/dataone/client/certs/
      - LDAP
      - A `certificate signed by the DataONE Certificate Authority of the
