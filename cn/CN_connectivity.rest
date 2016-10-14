@@ -177,36 +177,14 @@ Several channels of communication must be secured on CNs to enable normal
 operations and interactions between local and remove systems. Different
 certificates, keys, and signing authorities are used.
 
-.. list-table::
-   :widths: 5 8 4 17
-   :header-rows: 1
-   
-   * - Document
-     - Location
-     - Used By
-     - Description
-
 
 Server Wild Card Certificate (_`WILDCARD`)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-:item: /etc/ssl/certs/WILDCARD_.crt 
-:used by: HTTPS, PostgreSQL, Portal-CILogon
-
-The `wild card certificate <WILDCARD>`_ is a commercially provided certificate with a subject that represents the wild card domain for the respective DataONE environment. For the Production environment this is ``*.dataone.org`` and for test environments, this is ``*.test.dataone.org``.
-
-:item: /etc/ssl/private/WILDCARD.key 
-:used by: HTTPS, PostgreSQL
-
-The key for the WILDCARD.
-
-:item: /etc/ssl/certs/WILDCARD_CHAIN.crt
-:used by: HTTPS, PostgreSQL, Portal-CILogon
-
-The certificate authority chain issued by the commercial provider of the WILDCARD certificate. Note that this *may* be different between production and test environments depending on the certificate provider and the timing of acquisition.
-
 The wild card certificate is a commercially provided certificate with a subject that represents the wild card domain for the respective DataONE environment. For production this will be ``*.dataone.org`` and for test environments, this will
 be ``*.test.dataone.org``.
+
+The certificate authority chain issued by the commercial provider of the WILDCARD certificate. Note that this *may* be different between production and test environments depending on the certificate provider and the timing of acquisition.
 
 **Test Environments**
 
@@ -214,6 +192,7 @@ be ``*.test.dataone.org``.
 :Chain: ``/etc/ssl/certs/geotrust_intermediate.crt``
 :Certificate: ``/etc/ssl/certs/_.test.dataone.org.crt``
 :Key: ``/etc/ssl/private/_.test.dataone.org.key``
+:used by: HTTPS, PostgreSQL, Portal-CILogon
 
 **Production Environment**
 
@@ -221,6 +200,7 @@ be ``*.test.dataone.org``.
 :Chain: ``/etc/ssl/certs/geotrust_intermediate.crt``
 :Certificate: ``/etc/ssl/certs/_.dataone.org.crt``
 :Key: ``/etc/ssl/private/_.dataone.org.key``
+:used by: HTTPS, PostgreSQL, Portal-CILogon
 
 Checking the server certificate. You can save this script locally as "check_cn_certs" and execute it using the command::
 
