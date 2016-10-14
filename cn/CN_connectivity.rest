@@ -200,13 +200,6 @@ certificates, keys, and signing authorities are used.
      - /etc/dataone/client/private/
      - LDAP
      - The key for the ENV_FQDN_.
-   * - ENV_CLIENT_ .pem 
-     - /etc/dataone/client/private/
-     - DataONE Services
-     - The `client certificate <ENV_CLIENT>`_ used to identify the node. The
-       certificate subject is the nodeId, and the certificate is signed by the
-       ENV_CHAIN_ for the respective environment.
-
 
 Server Wild Card Certificate (_`WILDCARD`)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -327,6 +320,8 @@ To generate the certificate:
 
 Client NodeID Certificate (_`ENV_CLIENT`)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The client certificate used to identify the node. The certificate subject is the nodeId, and the certificate is signed by the ENV_CHAIN_ for the respective environment.
 
 **Example for cn-dev-unm-1.test.dataone.org**
 
