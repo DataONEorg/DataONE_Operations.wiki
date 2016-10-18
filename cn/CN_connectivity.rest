@@ -85,17 +85,15 @@ Hazelcast
 :Port: 5703 Portal cluster, group "DataONE"
 :Firewall: Open to CNs only
 
+See also [[CN_Hazelcast]]
+
 The storage cluster runs on port 5701 and is configured in::
 
   /etc/dataone/storage/hazelcast.xml
 
 The processing cluster runs on port 5702 and is configured in::
 
-  /etc/dataone/process/hazelcast.xml
-
-which gleans values for many of the properties from::
-
-  /etc/dataone/process/dataoneHazelcast.properties
+  /etc/dataone/cn/dataoneHazelcast.properties
 
 The portal cluster runs on port 5703 and is configured in::
 
