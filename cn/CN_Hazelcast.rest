@@ -12,5 +12,21 @@ An easy way to check membership in a cluster is to use the `REST interface`_::
   ConnectionCount: 5
   AllConnectionCount: 3
 
+5701 Storage Cluster
+--------------------
+
+Configuration: ``/etc/dataone/storage/hazelcast.xml``
+
+
+5702 Processing Cluster
+-----------------------
+
+Configuration: ``/etc/dataone/process/hazelcast.xml`` and ``/etc/dataone/process/dataoneHazelcast.properties``
+
+5703 Portal Cluster
+-------------------
+
+Configuration: ``/etc/dataone/portal/hazelcast.xml``
+
 
 .. _REST interface: http://docs.hazelcast.org/docs/3.5/manual/html/restclient.html
