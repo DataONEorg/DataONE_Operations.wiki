@@ -1,4 +1,4 @@
-Three hazelcast clusters are used by the Coordinating Nodes running on ports 5701, 5702, 5703.
+Three hazelcast clusters are used by the Coordinating Nodes running on ports 5701, 5702, 5703. See also [[CN_connectivity]].
 
 An easy way to check membership in a cluster is to use the `REST interface`_::
 
