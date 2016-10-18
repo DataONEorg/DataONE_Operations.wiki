@@ -17,16 +17,26 @@ An easy way to check membership in a cluster is to use the `REST interface`_::
 
 Configuration: ``/etc/dataone/storage/hazelcast.xml``
 
+- hzSystemMetadata
+- hzObjectPath
+- d1PortalSessions
 
 5702 Processing Cluster
 -----------------------
 
-Configuration: ``/etc/dataone/process/hazelcast.xml`` and ``/etc/dataone/process/dataoneHazelcast.properties``
+Configuration: ``/etc/dataone/cn/dataoneHazelcast.properties``
+
+- hzSyncObjectQueue
+- hzSystemMetadata
+- hzReplicationTasks
+- hzReplicationEvents
+- hzReplicationNodeStatus
 
 5703 Portal Cluster
 -------------------
 
 Configuration: ``/etc/dataone/portal/hazelcast.xml``
 
+- d1PortalSessions
 
 .. _REST interface: http://docs.hazelcast.org/docs/3.5/manual/html/restclient.html
