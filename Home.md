@@ -1,5 +1,10 @@
 # DataONE Operations Notes
 
+## Member Node Topics
+
+* [[Register a Member Node|MN_register]]
+* [[Reset synchronization time|MN_synctime]] for a Member Node
+
 ## Coordinating Node Topics
 
 * [[Connectivity and Certificates|CN_Connectivity]]
