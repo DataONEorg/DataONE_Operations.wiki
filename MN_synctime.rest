@@ -1,0 +1,3 @@
+Resetting the Synchronization Time for a Member Node
+
+The time of last synchronization is tracked in the Coordinating Node LDAP directory. To reset the last synchronization time, and so cause the Coordinating Node to re-synchronize the node content, the LDAP entry for the node is adjusted.
