@@ -135,15 +135,4 @@ Check available entropy::
 
   sudo cat /proc/sys/kernel/random/entropy_avail
 
-On kernel 4.4.0-75 started to see ``AH01990: PRNG still contains insufficient entropy!`` error messages. This was addressed by `installing haveged`_.
-
-The apache config setting in ``/etc/apache2/mods-enabled/ssl.conf``::
-
-  #SSLRandomSeed startup builtin
-  SSLRandomSeed startup file:/dev/random 512
-
-
-.. _Installing haveged: https://www.digitalocean.com/community/tutorials/how-to-setup-additional-entropy-for-cloud-servers-using-haveged
-
-The problem turned out to be a bug in python-cryptography installed by apt-get. Install the pip version of ``cryptography`` resolved the issue.
 
