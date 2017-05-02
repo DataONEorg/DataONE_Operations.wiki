@@ -11,6 +11,11 @@ Install
 
   sudo apt-get update
   sudo apt-get install certbot python-certbot-apache
+  
+On an Ubuntu 14.04 system, need to add the certbot distro::
+
+  sudo add-apt-repository ppa:certbot/certbot
+
 
 The interesting parts are in ``/etc/letsencrypt``
 
@@ -45,7 +50,8 @@ In /etc/cron/weekly::
   # Try renewing certificates
 
   logger "Checking certificate renewal for all hosts"
-  /usr/bin/certbot renew -n --quiet
+  /usr/bin/certbot renew -n --quiet \
+    --renew-hook "/bin/run-parts /etc/letsencrypt/renew-hook.d/"
 
 
 Apache Config
