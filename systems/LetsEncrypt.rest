@@ -1,0 +1,149 @@
+Moving to LetsEncrypt Server Certificates
+=========================================
+
+Certbot
+-------
+
+Install
+~~~~~~~
+
+::
+
+  sudo apt-get update
+  sudo apt-get install certbot python-certbot-apache
+
+The interesting parts are in ``/etc/letsencrypt``
+
+
+Create
+~~~~~~
+
+Certbot is pretty much automatic for apache, providing the config is as expected. Otherwise::
+
+  sudo certbot certonly --webroot \
+  -w /var/www/project/html -d project.dataone.org
+
+The certificates are located in ``/etc/letsencrypt/live/DOMAIN``
+
+
+Renew
+~~~~~
+
+Called when a new certificate is issued::
+
+  /etc/letsencrypt/renew-hook.d$ cat apache-restart
+  #!/bin/sh
+
+  set -e
+
+  service apache2 restart >/dev/null
+
+
+In /etc/cron/weekly::
+
+  #!/bin/sh
+  # Try renewing certificates
+
+  logger "Checking certificate renewal for all hosts"
+  /usr/bin/certbot renew -n --quiet
+
+
+Apache Config
+-------------
+
+``/etc/apache2/ports.conf``::
+
+  Listen 80
+  <IfModule ssl_module>
+          Listen 443
+          NameVirtualHost *:443
+          SSLStrictSNIVHostCheck off
+  </IfModule>
+  <IfModule mod_gnutls.c>
+          Listen 443
+          NameVirtualHost *:443
+          SSLStrictSNIVHostCheck off
+  </IfModule>
+
+Multi-vhost configuration apache with redirect to https::
+
+  <VirtualHost 64.106.84.4:80>
+    ServerName examples.dataone.org
+    ServerAdmin d1.sysadmin@gmail.com
+    DocumentRoot /var/www/examples/html
+    Header set Access-Control-Allow-Origin "*"
+
+    #.well-known is used by lets-encrypt certbot
+    <LocationMatch "^(?!/.well-known)/[^/]+">
+      redirect permanent / https://project.dataone.org/
+    </LocationMatch>
+    LogLevel info ssl:warn
+    ErrorLog ${APACHE_LOG_DIR}/examples-error.log
+    CustomLog ${APACHE_LOG_DIR}/examples-access.log combined
+  </VirtualHost>
+
+  <IfModule mod_ssl.c>
+    <VirtualHost 64.106.84.4:443>
+      ServerAdmin d1.sysadm@gmail.com
+      ServerName examples.dataone.org
+      DocumentRoot /var/www/examples/html
+
+      AllowEncodedSlashes On
+      AllowEncodedSlashes NoDecode
+
+      Header set Access-Control-Allow-Origin "*"
+
+      <Directory />
+          Options Indexes FollowSymLinks
+          AllowOverride All
+        Require all granted
+        Allow from all
+      </Directory>
+
+      ## Site config stuff here
+
+      LogLevel info ssl:warn
+      ErrorLog ${APACHE_LOG_DIR}/examples-error.log
+      CustomLog ${APACHE_LOG_DIR}/examples-access.log combined
+
+      SSLEngine on
+      SSLCertificateKeyFile  /etc/letsencrypt/live/examples.dataone.org/privkey.pem
+      SSLCertificateFile  /etc/letsencrypt/live/examples.dataone.org/fullchain.pem
+
+      <FilesMatch "\.(cgi|shtml|phtml|php)$">
+        SSLOptions +StdEnvVars
+      </FilesMatch>
+      <Directory /usr/lib/cgi-bin>
+        SSLOptions +StdEnvVars
+      </Directory>
+
+      BrowserMatch "MSIE [2-6]" \
+        nokeepalive ssl-unclean-shutdown \
+        downgrade-1.0 force-response-1.0
+      # MSIE 7 and newer should be able to use keepalive
+      BrowserMatch "MSIE [17-9]" ssl-unclean-shutdown
+    </VirtualHost>
+  </IfModule>
+
+
+
+
+Entropy
+-------
+
+Check available entropy::
+
+  sudo cat /proc/sys/kernel/random/entropy_avail
+
+On kernel 4.4.0-75 started to see ``AH01990: PRNG still contains insufficient entropy!`` error messages. This was addressed by `installing haveged`_.
+
+The apache config setting in ``/etc/apache2/mods-enabled/ssl.conf``::
+
+  #SSLRandomSeed startup builtin
+  SSLRandomSeed startup file:/dev/random 512
+
+
+.. _Installing haveged: https://www.digitalocean.com/community/tutorials/how-to-setup-additional-entropy-for-cloud-servers-using-haveged
+
+The problem turned out to be a bug in python-cryptography installed by apt-get. Install the pip version of ``cryptography`` resolved the issue.
+
