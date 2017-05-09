@@ -230,7 +230,7 @@ Multi-vhost configuration apache with redirect to https::
 
     #.well-known is used by lets-encrypt certbot
     <LocationMatch "^(?!/.well-known)/[^/]+">
-      redirect permanent / https://project.dataone.org/
+      redirect permanent / https://examples.dataone.org/
     </LocationMatch>
     LogLevel info ssl:warn
     ErrorLog ${APACHE_LOG_DIR}/examples-error.log
