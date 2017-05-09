@@ -53,9 +53,158 @@ In /etc/cron/weekly::
   /usr/bin/certbot renew -n --quiet \
     --renew-hook "/bin/run-parts /etc/letsencrypt/renew-hook.d/"
 
+Multi-home Systems
+~~~~~~~~~~~~~~~~~~
+
+On systems like search.dataone.org and the Coordinating Nodes, the certificate issuance and renewal process is a more complicated since each of these systems has two names one of which is shared across the search servers or CNs. During creation or renewal of a certificate, certbot will verify that the request is coming from the same system by placing a verification document in a well known location on the server. The letsencrypt servers will then check that the requested name resolves to a location where the verification document can be retrieved before issuing the certificate.
+
+The generated certificate should contain the names of all participating servers and will also need to be shared with each participating node. Generating the certificate requires that the verification document be available at the expected location. Use of the certificate requires that the generated certificate is copied to the participating nodes.
+
+The approach taken is to only generate the certificate on the machine that is the current primary. Each of the respective nodes is added to the certificate request as alternate names. For verification of the specific names, each of the respective servers proxies to the general name where the verification document can be retrieved. The resulting certificate is distributed to the other participating nodes using rsync.
+
+Apache Configuration
+....................
+
+::
+
+  <VirtualHost *:80>
+    ###
+    # Configuration specific to this server instance
+    ###
+    ServerName search-unm-1.dataone.org    
+    ServerAdmin administrator@dataone.org
+    DocumentRoot /var/www/search.dataone.org
+    AllowEncodedSlashes On
+    AcceptPathInfo      On
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+
+    # Route all traffic except what is used by letsencrypt certbot to
+    # search.dataone.org 
+    <LocationMatch "^(?!/.well-known)/[^/]+">
+      redirect permanent / https://search.dataone.org/
+    </LocationMatch>
+
+    ## Proxy all requests to search.dataone.org which is where certbot
+    ## is being run and creating the verification files
+    ProxyPass "/.well-known/" "http://search.dataone.org/.well-known/"
+    ProxyPassReverse "/.well-known/" "http://search.dataone.org/.well-known/"
+  </VirtualHost>
+
+  <VirtualHost *:80>
+    ###
+    # This config only comes into play when DNS is pointing to this server
+    ###
+    ServerName search.dataone.org    
+    ServerAdmin administrator@dataone.org
+    DocumentRoot /var/www/search.dataone.org
+    AllowEncodedSlashes On
+    AcceptPathInfo      On
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+
+    # Redirect all traffic except certbot to HTTPS
+    <LocationMatch "^(?!/.well-known)/[^/]+">
+      redirect permanent / https://search.dataone.org/
+    </LocationMatch>
+  </VirtualHost>
+
+
+In the https configuration it was necessary to add the intermediate letsencrypt certificate in ``SSLCertificateChainFile`` otherwise ssllabs complained about an incomplete chain::
+
+  SSLEngine on
+  SSLCertificateKeyFile  /etc/letsencrypt/live/search.dataone.org/privkey.pem
+  SSLCertificateFile  /etc/letsencrypt/live/search.dataone.org/fullchain.pem
+  SSLCertificateChainFile /etc/letsencrypt/lets-encrypt-x3-cross-signed.pem
+  
+
+Certificate Generation
+......................
+
+::
+
+  sudo certbot certonly --webroot \
+    --cert-name search.dataone.org \
+    -w /var/www/search.dataone.org -d search.dataone.org \
+    -d search-ucsb-1.dataone.org \
+    -d search-unm-1.dataone.org \
+    -d search-orc-1.dataone.org
+  
+
+Certificate Distribution
+........................
+
+After generation, the certificates need to be distributed to other servers  participating in the group. This can be done using rsync over ssh.
+
+Setup a user to do the rsync operations::
+
+  RUSER=some_user_name_for_rsync
+  sudo adduser ${RUSER} --disabled-password
+  sudo su - ${RUSER}
+  mkdir .ssh
+  chmod 0700 .ssh
+  cd .ssh
+  ssh-keygen -N "" -f id_rsa
+  cp id_rsa.pub authorized_keys
+  chmod 0600 *
+  cd ~
+  mkdir bin
+  nano bin/rsync-wrapper.sh
+    ...
+  chmod u+x bin/rsync-wrapper.sh
+   
+
+Allow the RUSER to use sudo rsync::
+
+  $ nano /etc/sudoers.d/certbot-sync
+  
+  RUSER ALL=NOPASSWD:/usr/bin/rsync 
+
+
+
+Run rsync on the primary::
+
+  sudo rsync -avu \                                         [1]
+    --rsync-path="/home/RUSER/bin/rsync-wrapper.sh" \       [2]
+    -e "ssh -i /home/RUSER/.ssh/id_rsa -l RUSER" \          [3]
+    /etc/letsencrypt/* \                                    [4]
+    RUSER@search-orc-1.dataone.org:/etc/letsencrypt/        [5]
+
+:[1]: 
+   -a = archive mode, recursive + symlinks + preserve permissions + preserve modification times + preserve group + preserve owner + preserve device files
+   
+   -v = verbose
+   
+   -u = skip files that are newer on the receiver
+
+:[2]:
+   Remote path of rsync command to run
+   
+:[3]:
+  -e = specify the remote shell to use
+  
+  ssh -i = ssh using specified identity file
+  
+  -l = user name for shell
+
+:[4]:
+  Source path 
+  
+:[5]: 
+  Destination path
+
+
+After distributing the certificates it is necessary to restart apache on each machine::
+
+  sudo service apache2 restart
+
+This step must be done manually on the ``search*`` and ``cn*`` machines..
+
 
 Apache Config
 -------------
+
+General apache config for typical server setup.
 
 ``/etc/apache2/ports.conf``::
 
