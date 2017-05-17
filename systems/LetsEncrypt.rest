@@ -130,6 +130,14 @@ Certificate Generation
     -d search-unm-1.dataone.org \
     -d search-orc-1.dataone.org
   
+::
+
+  sudo certbot certonly --webroot \
+    --cert-name cn.dataone.org \
+    -w /var/www -d cn.dataone.org \
+    -d cn-ucsb-1.dataone.org \
+    -d cn-unm-1.dataone.org \
+    -d cn-orc-1.dataone.org
 
 Certificate Distribution
 ........................
