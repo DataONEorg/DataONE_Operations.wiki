@@ -28,6 +28,7 @@ sudo certbot certonly --dry-run --manual \
 
 ```bash
 #!/bin/bash
+RSUSER="set the username"
 FNVALID="/var/www/.well-known/acme-challenge/$CERTBOT_TOKEN"
 CREDS="/home/${RSUSER}/.ssh/id_rsa"
 echo $CERTBOT_VALIDATION > ${FNVALID}
@@ -39,6 +40,7 @@ scp -i ${CREDS} ${FNVALID} ${RSUSER}@cn-orc-1.dataone.org:${FNVALID}
 
 ```bash
 #!/bin/bash
+RSUSER="set the username"
 FNVALID="/var/www/.well-known/acme-challenge/$CERTBOT_TOKEN"
 CREDS="/home/${RSUSER}/.ssh/id_rsa"
 rm ${FNVALID}
