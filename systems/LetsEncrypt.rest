@@ -12,12 +12,25 @@ Install
   sudo apt-get update
   sudo apt-get install certbot python-certbot-apache
   
+The interesting parts are in ``/etc/letsencrypt``
+
+Ubuntu 14.04
+............
+
 On an Ubuntu 14.04 system, need to add the certbot distro::
 
   sudo add-apt-repository ppa:certbot/certbot
+  sudo apt-get update
+  sudo apt-get install certbot python-certbot-apache
 
+It will also be necessary to download the LetsEncrypt intermediate certficate::
 
-The interesting parts are in ``/etc/letsencrypt``
+  sudo curl -o /etc/letsencrypt/lets-encrypt-x3-cross-signed.pem \
+    "https://letsencrypt.org/certs/lets-encrypt-x3-cross-signed.pem.txt"
+
+If ``add-apt-repository`` is ``not found``::
+
+  sudo apt-get install software-properties-common
 
 
 Create
@@ -168,15 +181,27 @@ Allow the RUSER to use sudo rsync::
   
   RUSER ALL=NOPASSWD:/usr/bin/rsync 
 
+sudo rsync -avu \
+    --rsync-path="/home/rsync_user/bin/rsync-wrapper.sh" \
+    -e "ssh -i /home/rsync_user/.ssh/id_rsa -l rsync_user" \
+    /etc/letsencrypt/* \
+    rsync_user@cn-unm-1.dataone.org:/etc/letsencrypt/
+
+sudo rsync -avu \
+    --rsync-path="/home/rsync_user/bin/rsync-wrapper.sh" \
+    -e "ssh -i /home/rsync_user/.ssh/id_rsa -l rsync_user" \
+    /etc/letsencrypt/* \
+    rsync_user@cn-orc-1.dataone.org:/etc/letsencrypt/
+
 
 
 Run rsync on the primary::
 
   sudo rsync -avu \                                         [1]
-    --rsync-path="/home/RUSER/bin/rsync-wrapper.sh" \       [2]
-    -e "ssh -i /home/RUSER/.ssh/id_rsa -l RUSER" \          [3]
+    --rsync-path="/home/rsync_user/bin/rsync-wrapper.sh" \  [2]
+    -e "ssh -i /home/rsync_user/.ssh/id_rsa -l RUSER" \     [3]
     /etc/letsencrypt/* \                                    [4]
-    RUSER@search-orc-1.dataone.org:/etc/letsencrypt/        [5]
+    rsync_user@search-orc-1.dataone.org:/etc/letsencrypt/   [5]
 
 :[1]: 
    -a = archive mode, recursive + symlinks + preserve permissions + preserve modification times + preserve group + preserve owner + preserve device files
@@ -289,7 +314,54 @@ Multi-vhost configuration apache with redirect to https::
   </IfModule>
 
 
+Alternative support redirect to https for everything except ``/.well-known``::
 
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteRule  ^/(?!.well-known)(.*) https://%{HTTP_HOST}%{REQUEST_URI}
+  Alias "/.well-known" "/var/www/html/.well-known"
+
+
+ssl.conf
+~~~~~~~~
+
+A- config::
+
+  <IfModule mod_ssl.c>
+    SSLRandomSeed startup builtin
+    SSLRandomSeed startup file:/dev/urandom 512
+    SSLRandomSeed connect builtin
+    SSLRandomSeed connect file:/dev/urandom 512  
+    AddType application/x-x509-ca-cert .crt
+    AddType application/x-pkcs7-crl	.crl
+    SSLPassPhraseDialog exec:/usr/share/apache2/ask-for-passphrase
+    SSLSessionCache		shmcb:${APACHE_RUN_DIR}/ssl_scache(512000)
+    SSLSessionCacheTimeout  300
+    SSLCipherSuite HIGH:MEDIUM:!aNULL:!eNULL:!EXPORT:!DES:!MD5:!PSK:!RC4
+    SSLProtocol all -SSLv3 -SSLv2
+  </IfModule>
+
+
+A+ config::
+
+  <IfModule mod_ssl.c>
+    SSLRandomSeed startup builtin
+    SSLRandomSeed startup file:/dev/urandom 512
+    SSLRandomSeed connect builtin
+    SSLRandomSeed connect file:/dev/urandom 512
+    AddType application/x-x509-ca-cert .crt
+    AddType application/x-pkcs7-crl	.crl
+    SSLPassPhraseDialog exec:/usr/share/apache2/ask-for-passphrase
+    SSLSessionCache		shmcb:${APACHE_RUN_DIR}/ssl_scache(512000)
+    SSLSessionCacheTimeout  300
+    SSLCipherSuite ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-SHA384:ECDHE-RSA-AES128-SHA256:ECDE-RSA-AES256-SHA:ECDHE-RSA-AES128-SHA:DHE-RSA-AES256-SHA256:DHE-RSA-AES128-SHA256:DHE-RSA-AES256-SHA:DHE-RSA-AES128-SHA:ECDHE-RSA-DES-CBC3-SHA:EDH-RSA-DES-CBC3-SHA:AES256-GCM-SHA384:AES128-GCM-SHA256:AES256-SHA256:AES128-SHA256:AES256-SHA:AES128-SHA:DES-CBC3-SHA:HIGH:!aNULL:!eNULL:!EXPORT:!DES:!MD5:!PSK:!RC4
+    SSLHonorCipherOrder on
+
+    SSLProtocol all -SSLv2 -SSLv3
+    SSLCompression off
+    SSLUseStapling on
+    SSLStaplingCache "shmcb:logs/stapling-cache(150000)"
+  </IfModule>
 
 Entropy
 -------

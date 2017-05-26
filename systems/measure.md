@@ -73,7 +73,7 @@ sudo service grafana-server start
 The telegraf service is configured to listen on UDP port 8092 and also accepts
 statsd input on port 8125.
 
-Enable the port for the DataONE centers with:
+Enable the statsd port for the DataONE centers with:
 
 ```
 sudo ufw allow from 64.106.40.0/24 proto udp to any port 8125
@@ -82,10 +82,20 @@ sudo ufw allow from 128.111.54.0/24 proto udp to any port 8125
 sudo ufw allow from 160.36.13.128/26 proto udp to any port 8125
 ```
 
+and the influxdb port with:
+
+```
+sudo ufw allow from 64.106.40.0/24 proto udp to any port 8092
+sudo ufw allow from 64.106.84.0/27 proto udp to any port 8092
+sudo ufw allow from 128.111.54.0/24 proto udp to any port 8092
+sudo ufw allow from 160.36.13.128/26 proto udp to any port 8092
+```
+
 or for a specific source:
 
 ```
 sudo ufw allow from w.x.y.z proto udp to any port 8125
+sudo ufw allow from w.x.y.z proto udp to any port 8092
 ```
 
 
