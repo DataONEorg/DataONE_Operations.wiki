@@ -12,6 +12,20 @@ can end up filling /boot and preventing further updates to the kernel.
 Solution
 --------
 
+A python script ``purge_old_kernels.py`` makes the process pailess and automatable.
+
+::
+
+  sudo cp purge_old_kernels.py /usr/local/bin
+  sudo chmod a+x /usr/local/bin/purge_old_kernels.py
+  
+Add a ``cron.weekly`` task ``purge-old-kernels``::
+
+  #!/bin/bash
+  /usr/local/bin/purge_old_kernels.py -q
+
+
+
 Removing old kernels is straightforward, as shown in this excerpt from `askubuntu.com`_
 
 Open terminal and check your current kernel::
