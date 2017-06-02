@@ -15,15 +15,17 @@ The server certificate must have a primary subject of `cn.dataone.org` and inclu
 Certificate generation is performed by `certbot` with the following command run on the primary host only (remove the `--dry-run` parameter to do an actual request):
 
 ```bash
+PROPERTIES="/etc/dataone/node.properties"
+HOSTS=$(grep "^environment.hosts=" ${PROPERTIES} | cut -d'=' -f2)
+THIS_ENVIRONMENT=$(grep "^cn.router.hostname=" ${PROPERTIES} | cut -d'=' -f2)
+DOMAINS="-d ${THIS_ENVIRONMENT}"
+for DHOST in ${HOSTS}; do DOMAINS="${DOMAINS} -d ${DHOST}"; done
+
 sudo certbot certonly --dry-run --manual \
   --preferred-challenges=http \
   --manual-auth-hook=/etc/letsencrypt/renewal/manual-auth-hook.sh \
   --manual-cleanup-hook=/etc/letsencrypt/renewal/manual-cleanup-hook.sh \
-  --cert-name cn-stage.test.dataone.org \
-  -d cn-stage.test.dataone.org \
-  -d cn-stage-ucsb-1.test.dataone.org \
-  -d cn-stage-unm-1.test.dataone.org \
-  -d cn-stage-orc-1.test.dataone.org
+  --cert-name ${THIS_ENVIRONMENT} ${DOMAINS}
 ```
 
 The command relies on the following authentication and cleanup hooks to copy verification information to other nodes participating in the group.
@@ -34,6 +36,9 @@ Somehere in `/etc/dataone/node.properties`:
 environment.hosts=cn-stage-ucsb-1.test.dataone.org cn-stage-unm-1.test.dataone.org cn-stage-orc-1.test.dataone.org
 cn.rsyncuser=rsync_user
 ```
+
+That is, `environment.hosts` is a space delimited list of host names for CNs participating in the environment.
+
 
 `/etc/letsencrypt/renewal/manual-auth-hook.sh`:
 
@@ -76,7 +81,8 @@ done
 Before running the certificate generation command it is necessary to create the working folder that will be used for the verifications. Do the following on each CN:
 
 ```bash
-RSUSER=$(cat /etc/letsencrypt/sync-user.txt)
+PROPERTIES="/etc/dataone/node.properties"
+RSUSER=$(grep "^cn.rsyncuser=" ${PROPERTIES} | cut -d'=' -f2)
 sudo mkdir -p /var/www/.well-known/acme-challenge
 sudo chown -R ${RSUSER}:${RSUSER} /var/www/.well-known/acme-challenge
 sudo setfacl -Rdm g:${RSUSER}:rw /var/www/.well-known/acme-challenge/
@@ -86,7 +92,7 @@ sudo chmod g+s /var/www/.well-known/acme-challenge/
 
 ## Certificate Renewal
 
-LetsEncrypt certificates are relatively short lived (three months), so an automated mechanism to check and update the certificates is needed. Since restarting services on the DataONE Coordinating Nodes requires some coordination across the servers, this process is not yet entirely automated, though all that should be necessary if for an administrator to execute a script to distribute the certificate and then manually restart services on each CN. Basically:
+LetsEncrypt certificates are relatively short lived (three months), so an automated mechanism to check and update the certificates is needed. Since restarting services on the DataONE Coordinating Nodes requires some coordination across the servers, this process is not yet entirely automated, though all that should be necessary is for an administrator to execute a script to distribute the certificate and then manually restart services on each CN. Basically:
 
 1. `certbot` generates a new certificate from a `cron` job
 2. DataONE administrators are notified of the need for action
@@ -107,6 +113,8 @@ The tasks in `/etc/letsencrypt/renew-hook.d/` are executed when certificates are
 certificate renewal are followed.
 
 The following script will ensure the certificates have the correct permissions and synchronize the certificates to other servers using rsync.
+
+`/etc/letsencrypt/renewal/post-cn-cert-renew.sh`:
 
 ```bash
 #!/bin/bash
