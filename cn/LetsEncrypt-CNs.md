@@ -2,43 +2,66 @@
 
 See also [[Connectivity and Certificates|CN_connectivity]]
 
-## Requirements
+## 1. Preparation
+
+### 1.1. Install Certbot
 
 Install the `cerbot` tool to generate LetsEncrypt certificates.
 
 See [[LetsEncrypt]] for installation details.
 
-## Certificate Generation
 
-The server certificate must have a primary subject of `cn.dataone.org` and include the names of all participating CNs as subject alternative names of `cn-ucsb-1.dataone.org`, `cn-orc-1.dataone.org`, `cn-unm-1.dataone.org`, and `cn.dataone.org`.
+### 1.2. Adjust `node.properties`
 
-Certificate generation is performed by `certbot` with the following command run on the primary host only (remove the `--dry-run` parameter to do an actual request):
+Two additional properites need to be added to `/etc/dataone/node.properties`:
 
-```bash
-PROPERTIES="/etc/dataone/node.properties"
-HOSTS=$(grep "^environment.hosts=" ${PROPERTIES} | cut -d'=' -f2)
-THIS_ENVIRONMENT=$(grep "^cn.router.hostname=" ${PROPERTIES} | cut -d'=' -f2)
-DOMAINS="-d ${THIS_ENVIRONMENT}"
-for DHOST in ${HOSTS}; do DOMAINS="${DOMAINS} -d ${DHOST}"; done
+**`environment.hosts`** = space delimited list of host names for CNs participating in the environment.
 
-sudo certbot certonly --dry-run --manual \
-  --preferred-challenges=http \
-  --manual-auth-hook=/etc/letsencrypt/renewal/manual-auth-hook.sh \
-  --manual-cleanup-hook=/etc/letsencrypt/renewal/manual-cleanup-hook.sh \
-  --cert-name ${THIS_ENVIRONMENT} ${DOMAINS}
-```
+**`cn.rsyncuser`** = username of account to use when syncing content across CNs.
 
-The command relies on the following authentication and cleanup hooks to copy verification information to other nodes participating in the group.
-
-Somehere in `/etc/dataone/node.properties`:
+for example, on `cn-stage-ucsb-1.test.dataone.org`:
 
 ```
 environment.hosts=cn-stage-ucsb-1.test.dataone.org cn-stage-unm-1.test.dataone.org cn-stage-orc-1.test.dataone.org
 cn.rsyncuser=rsync_user
 ```
 
-That is, `environment.hosts` is a space delimited list of host names for CNs participating in the environment.
+### 1.3. Prepare for Verification
 
+Before running the certificate generation command it is necessary to create the working folder that will be used for the verifications. Do the following on each CN:
+
+```bash
+PROPERTIES="/etc/dataone/node.properties"
+RSUSER=$(grep "^cn.rsyncuser=" ${PROPERTIES} | cut -d'=' -f2)
+sudo mkdir -p /var/www/.well-known/acme-challenge
+sudo chown -R ${RSUSER}:${RSUSER} /var/www/.well-known/acme-challenge
+sudo setfacl -Rdm g:${RSUSER}:rw /var/www/.well-known/acme-challenge/
+sudo chmod g+s /var/www/.well-known/acme-challenge/
+```
+
+Apache must be configured to not redirect the verification address in the `.well-known` folder:
+
+```
+<VirtualHost *:80>
+  ###
+  # This config only comes into play when DNS for cn.dataone.org
+  # is pointing to this server
+  ###
+  ServerName cn.dataone.org
+  ServerAlias cn-ucsb-1.dataone.org
+  ServerAdmin administrator@dataone.org
+  DocumentRoot /var/www/
+  ErrorLog ${APACHE_LOG_DIR}/error.log
+  CustomLog ${APACHE_LOG_DIR}/access.log combined
+
+  # Redirect all traffic except certbot to HTTPS
+  RedirectMatch ^/(?!.well-known)(.*) https://cn.dataone.org/$1
+</VirtualHost>
+```
+
+### 1.4. Supporting Scripts
+
+The certificate generation process relies on the following authentication and cleanup hooks to copy verification information to other nodes participating in the environment and to cleanup afterwards.
 
 `/etc/letsencrypt/renewal/manual-auth-hook.sh`:
 
@@ -78,19 +101,93 @@ for TARGET_HOST in ${HOSTS}; do
 done
 ```
 
-Before running the certificate generation command it is necessary to create the working folder that will be used for the verifications. Do the following on each CN:
+After a certificate is renewed, it is necessary to notify administrators that some action is required. Place the following `notify-administrators.sh` in the `renew-hook.d` folder. Any scripts in that folder will be called on a successful certificate renewal.
 
-```bash
-PROPERTIES="/etc/dataone/node.properties"
-RSUSER=$(grep "^cn.rsyncuser=" ${PROPERTIES} | cut -d'=' -f2)
-sudo mkdir -p /var/www/.well-known/acme-challenge
-sudo chown -R ${RSUSER}:${RSUSER} /var/www/.well-known/acme-challenge
-sudo setfacl -Rdm g:${RSUSER}:rw /var/www/.well-known/acme-challenge/
-sudo chmod g+s /var/www/.well-known/acme-challenge/
+```
+TODO: Write this script to send a notification email out
 ```
 
 
-## Certificate Renewal
+### 1.5. Account for Synchronization
+
+- Create account, disable password
+- Create ssh keys
+- Distribute ssh public keys
+- Verify ssh to other hosts
+- Enable rsync for account
+
+
+## 2. Certificate Generation
+
+The server certificate must have a primary subject of the primary CN name and must also include as subject alternative names the host names of each CN participating in the environment. For example, the stage environment would include: `cn-stage.test.dataone.org`, `cn-stage-ucsb-1.test.dataone.org`, `cn-stage-orc-1.test.dataone.org`, `cn-stage-unm-1.test.dataone.org`, and `cn-stage.test.dataone.org`.
+
+Certificate generation is performed by `certbot` with the following command run on the primary host only (remove the `--dry-run` parameter to do an actual request):
+
+```bash
+PROPERTIES="/etc/dataone/node.properties"
+HOSTS=$(grep "^environment.hosts=" ${PROPERTIES} | cut -d'=' -f2)
+THIS_ENVIRONMENT=$(grep "^cn.router.hostname=" ${PROPERTIES} | cut -d'=' -f2)
+DOMAINS="-d ${THIS_ENVIRONMENT}"
+for DHOST in ${HOSTS}; do DOMAINS="${DOMAINS} -d ${DHOST}"; done
+
+sudo certbot certonly --dry-run --manual \
+  --preferred-challenges=http \
+  --manual-auth-hook=/etc/letsencrypt/renewal/manual-auth-hook.sh \
+  --manual-cleanup-hook=/etc/letsencrypt/renewal/manual-cleanup-hook.sh \
+  --cert-name ${THIS_ENVIRONMENT} ${DOMAINS}
+```
+
+After a successful first time certificate generation, is is necessary to configure various services to use the new certificates. This procedure should only need to be done once.
+
+
+### 2.1. Adjust Apache Configuration
+
+Apache HTTPS configuration is straight forward:
+
+```
+<VirtualHost *:443>
+  ServerName cn.dataone.org
+  # Change the following for the respective host
+  ServerAlias cn-ucsb-1.dataone.org  
+...
+
+  SSLCACertificateFile /etc/ssl/certs/DataONECAChain.crt
+
+  SSLCertificateKeyFile  /etc/letsencrypt/live/cn.dataone.org/privkey.pem
+  SSLCertificateFile  /etc/letsencrypt/live/cn.dataone.org/fullchain.pem
+  SSLCertificateChainFile /etc/letsencrypt/lets-encrypt-x3-cross-signed.pem
+</VirtualHost>
+```
+
+
+### 2.2. Adjust Postgres Certificate References
+
+`Postgres` is configured to use the server certificate and expects the certificate and key to be located in `/var/lib/postgresql/9.3/main/` (Note that "9.3" is the current version og postgres installed. The actual location may change in the future).
+
+Symbolic links may be used to refer to the actual certificate location. Replace the existing `server.crt` and `server.key` for postgress with:
+
+```bash
+PROPERTIES="/etc/dataone/node.properties"
+THIS_ENVIRONMENT=$(grep "^cn.router.hostname=" ${PROPERTIES} | cut -d'=' -f2)
+CERTS="/etc/letsencrypt/live/${THIS_ENVIRONMENT}"
+sudo mv /var/lib/postgresql/9.3/main/server.crt "/var/lib/postgresql/9.3/main/server.crt.$(date +%Y%m%d)"
+sudo mv /var/lib/postgresql/9.3/main/server.key "/var/lib/postgresql/9.3/main/server.key.$(date +%Y%m%d)"
+sudo ln -s "${CERTS}/cert.pem" /var/lib/postgresql/9.3/main/server.crt
+sudo ln -s "${CERTS}/privkey.pem" /var/lib/postgresql/9.3/main/server.key
+```
+
+The linked files will survive a refresh of the certificates, so this only needs to be done once.
+
+
+### 2.3. Configure the DataONE Portal Application
+
+portal.properties
+set permissions
+restart tomcat
+
+
+
+## 3. Certificate Renewal
 
 LetsEncrypt certificates are relatively short lived (three months), so an automated mechanism to check and update the certificates is needed. Since restarting services on the DataONE Coordinating Nodes requires some coordination across the servers, this process is not yet entirely automated, though all that should be necessary is for an administrator to execute a script to distribute the certificate and then manually restart services on each CN. Basically:
 
@@ -145,81 +242,11 @@ done
 
 ```
 
-Place the following `notify-administrators.sh` in the `renew-hook.d` folder:
-
-```
-TODO: Write this script to send a notification email out
-```
 
 
-## Apache Configuration
+## 4. Service Restarts
 
-Apache HTTPS configuration is straight forward:
-
-```
-<VirtualHost *:443>
-  ServerName cn.dataone.org
-  # Change the following for the respective host
-  ServerAlias cn-ucsb-1.dataone.org  
-...
-
-  SSLCACertificateFile /etc/ssl/certs/DataONECAChain.crt
-
-  SSLCertificateKeyFile  /etc/letsencrypt/live/cn.dataone.org/privkey.pem
-  SSLCertificateFile  /etc/letsencrypt/live/cn.dataone.org/fullchain.pem
-  SSLCertificateChainFile /etc/letsencrypt/lets-encrypt-x3-cross-signed.pem
-</VirtualHost>
-```
-
-Apache configuration for HTTP is a little more convoluted as special provision must be made to properly handle the `.well-known` verification folder.
-
-```
-<VirtualHost *:80>
-  ###
-  # This config only comes into play when DNS for cn.dataone.org
-  # is pointing to this server
-  ###
-  ServerName cn.dataone.org
-  ServerAlias cn-ucsb-1.dataone.org
-  ServerAdmin administrator@dataone.org
-  DocumentRoot /var/www/
-  ErrorLog ${APACHE_LOG_DIR}/error.log
-  CustomLog ${APACHE_LOG_DIR}/access.log combined
-
-  # Redirect all traffic except certbot to HTTPS
-  RedirectMatch ^/(?!.well-known)(.*) https://cn.dataone.org/$1
-</VirtualHost>
-```
-
-
-## Postgres
-
-`Postgres` is configured to use the server certificate and expects the certificate and key to be located in `/var/lib/postgresql/9.3/main/` (Note that "9.3" is the current version og postgres installed. The actual location may change in the future).
-
-Symbolic links may be used to refer to the actual certificate location. Replace the existing `server.crt` and `server.key` for postgress with:
-
-```bash
-PROPERTIES="/etc/dataone/node.properties"
-THIS_ENVIRONMENT=$(grep "^cn.router.hostname=" ${PROPERTIES} | cut -d'=' -f2)
-CERTS="/etc/letsencrypt/live/${THIS_ENVIRONMENT}"
-sudo mv /var/lib/postgresql/9.3/main/server.crt "/var/lib/postgresql/9.3/main/server.crt.$(date +%Y%m%d)"
-sudo mv /var/lib/postgresql/9.3/main/server.key "/var/lib/postgresql/9.3/main/server.key.$(date +%Y%m%d)"
-sudo ln -s "${CERTS}/cert.pem" /var/lib/postgresql/9.3/main/server.crt
-sudo ln -s "${CERTS}/privkey.pem" /var/lib/postgresql/9.3/main/server.key
-```
-
-The linked files will survive a refresh of the certificates, so this only needs to be done once.
-
-
-### DataONE Portal Configuration
-
-portal.properties
-set permissions
-restart tomcat
-
-### Service Restarts
-
-After the new certificate has been distributed it is necessary to restart `apache2`, `postgresql`, and `tomcat7` to pick up the new certificate:
+After a new certificate has been distributed it is necessary to restart `apache2`, `postgresql`, and `tomcat7` to pick up the change:
 
 ```bash
 # Verify apache configuration is OK
@@ -231,7 +258,7 @@ sudo service postgres restart
 TODO: refer to procedure for tomcat restart on CNs
 
 
-## Verification
+## 5. Verification
 
 Verification that the new certificate basically comes down to three checks: 
 
