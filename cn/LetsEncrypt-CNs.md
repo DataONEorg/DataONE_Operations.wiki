@@ -2,6 +2,8 @@
 
 See also [[Connectivity and Certificates|CN_connectivity]]
 
+[[_TOC_]]
+
 ## 1. Preparation
 
 ### 1.1. Install Certbot
@@ -15,11 +17,12 @@ See [[LetsEncrypt]] for installation details.
 
 Two additional properites need to be added to `/etc/dataone/node.properties`:
 
-**`environment.hosts`** = space delimited list of host names for CNs participating in the environment.
+| Key                 | Description |
+| ------------------- | ------------|
+| `environment.hosts` | Space delimited list of host names for CNs participating in the environment |
+| `cn.rsyncuser`      | Username of account to use when syncing content across CNs. |
 
-**`cn.rsyncuser`** = username of account to use when syncing content across CNs.
-
-for example, on `cn-stage-ucsb-1.test.dataone.org`:
+For example, on `cn-stage-ucsb-1.test.dataone.org`:
 
 ```
 environment.hosts=cn-stage-ucsb-1.test.dataone.org cn-stage-unm-1.test.dataone.org cn-stage-orc-1.test.dataone.org
