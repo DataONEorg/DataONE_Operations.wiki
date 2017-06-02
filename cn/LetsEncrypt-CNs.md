@@ -106,8 +106,31 @@ done
 
 After a certificate is renewed, it is necessary to notify administrators that some action is required. Place the following `notify-administrators.sh` in the `renew-hook.d` folder. Any scripts in that folder will be called on a successful certificate renewal.
 
-```
-TODO: Write this script to send a notification email out
+```bash
+#!/bin/bash
+PROPERTIES="/etc/dataone/node.properties"
+THIS_HOST=$(hostname -f)
+THIS_ENVIRONMENT=$(grep "^cn.router.hostname=" ${PROPERTIES} | cut -d'=' -f2)
+ADMIN="administrator@dataone.org"
+
+cat <<EOF | mail -s "Certificate Renewal on ${THIS_ENVIRONMENT}" ${ADMIN}
+Hi! 
+certbot running on ${THIS_HOST} has generated a new server certificate for the
+${THIS_ENVIRONMENT} environment.
+
+Some manual steps must be taken to complete the installation of the new
+certificate. The process for this is documented at:
+
+  https://github.com/DataONEorg/DataONE_Operations/wiki/LetsEncrypt-CNs
+  
+but basically entails running:
+
+  /etc/letsencrypt/renewal/post-cn-cert-renew.sh
+
+then restarting services on each CN in the ${THIS_ENVIRONMENT} environment.
+
+cheers
+EOF
 ```
 
 
