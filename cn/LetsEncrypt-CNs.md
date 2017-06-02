@@ -224,14 +224,8 @@ HOSTS=$(grep "^environment.hosts=" ${PROPERTIES} | cut -d'=' -f2)
 THIS_HOST=$(hostname -f)
 THIS_ENVIRONMENT=$(grep "^cn.router.hostname=" ${PROPERTIES} | cut -d'=' -f2)
 
-echo "Useing variables:"
-echo "RSUSER = ${RSUSER}"
-echo "HOSTS = ${HOSTS}"
-echo "THIS_HOST = ${THIS_HOST}"
-echo "THIS_ENVIRONMENT = ${THIS_ENVIRONMENT}"
-echo
-read -p "Does this look OK (y/n)?" -n 1 -r
-if [[ $REPLY =~ ^[Yy]$ ]]; then
+function synchronize_certs() {
+  logger "INFO: Synchronizing letsencrypt certificates to other CNs..."
   #Set permissions for ssl-cert group access
   echo "Setting permissions on certificates..."
   chgrp -R ssl-cert /etc/letsencrypt/archive
@@ -251,10 +245,21 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
         ${RSUSER}@${TARGET_HOST}:/etc/letsencrypt/
     fi
   done
-else
-  echo "Aborting."
-fi
+}
 
+echo "Using variables:"
+echo "RSUSER = ${RSUSER}"
+echo "HOSTS = ${HOSTS}"
+echo "THIS_HOST = ${THIS_HOST}"
+echo "THIS_ENVIRONMENT = ${THIS_ENVIRONMENT}"
+echo
+read -p "Does this look OK (y/N)?" -n 1 -r
+echo
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+  synchronize_certs
+  exit 0
+fi
+echo "Aborted."
 ```
 
 
