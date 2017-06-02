@@ -115,70 +115,34 @@ RSUSER=$(grep "^cn.rsyncuser=" ${PROPERTIES} | cut -d'=' -f2)
 HOSTS=$(grep "^environment.hosts=" ${PROPERTIES} | cut -d'=' -f2)
 THIS_HOST=$(hostname -f)
 THIS_ENVIRONMENT=$(grep "^cn.router.hostname=" ${PROPERTIES} | cut -d'=' -f2)
+
+#Set permissions for ssl-cert group access
 chgrp -R ssl-cert /etc/letsencrypt/archive
 chmod g+rx /etc/letsencrypt/archive
 chgrp -R ssl-cert /etc/letsencrypt/live
 chmod g+rx /etc/letsencrypt/live
 #This is needed for Postgres to start:
-chmod 0640 /etc/letsencrypt/
+chmod 0640 /etc/letsencrypt/archive/${THIS_ENVIRONMENT}/privkey*
+
+#Synchronize with other servers
+for TARGET_HOST in ${HOSTS}; do
+  if [ "${TARGET_HOST}" != "${THIS_HOST}" ]; then
+    echo "Syncing certificate info to ${TARGET_HOST}"
+    rsync -avu --rsync-path="/home/${RSUSER}/bin/rsync-wrapper.sh" \
+      -e "ssh -i /home/${RSUSER}/.ssh/id_rsa -l ${RSUSER}" \
+      /etc/letsencrypt/*  \
+      ${RSUSER}@${TARGET_HOST}:/etc/letsencrypt/
+  fi
+done
 
 ```
 
 Place the following `notify-administrators.sh` in the `renew-hook.d` folder:
 
-```bash
-#!/bin/bash
-APPNAME=$(basename "${0}")
-TMPDIR="/tmp"
-MSGF="${TMPDIR}/${APPNAME}.$$.txt"
-NEWCERT="/etc/letsencrypt/live/cn.dataone.org/fullchain.pem"
-cat << EOF1 > ${MSGF}
-Certbot running on $(hostname -f) has generated a new certificate that
-requires manual steps to complete installation.
-
-1. Synchronize certificate to other CNs. Adjust the target hostname 
-appropriately and execute the following to rsync the certificates to each of 
-the other CNs:
-
-ssh $(hostname -f) 
-
-RSUSER=$(cat /etc/letsencrypt/sync-user.txt)
-sudo rsync -avu \
-  --rsync-path="/home/${RSUSER}/bin/rsync-wrapper.sh" \
-  -e "ssh -i /home/${RSUSER}/.ssh/id_rsa -l ${RSUSER}" \
-  /etc/letsencrypt/*  \
-  ${RSUSER}@cn-unm-1.dataone.org:/etc/letsencrypt/
-
-2. On each CN, update the certificate being used by `postgres`:
-
-sudo mv /var/lib/postgresql/9.3/main/server.crt "/var/lib/postgresql/9.3/main/server.crt.$(date +%Y%m%d)"
-sudo mv /var/lib/postgresql/9.3/main/server.key "/var/lib/postgresql/9.3/main/server.key.$(date +%Y%m%d)"
-sudo cp /etc/letsencrypt/live/cn.dataone.org/fullchain.pem /var/lib/postgresql/9.3/main/server.crt
-sudo cp /etc/letsencrypt/live/cn.dataone.org/privkey.pem /var/lib/postgresql/9.3/main/server.key
-sudo chown postgres:postgres /var/lib/postgresql/9.3/main/server.crt
-sudo chown postgres:postgres /var/lib/postgresql/9.3/main/server.key
-sudo chmod 0600 /var/lib/postgresql/9.3/main/server.key
-
-3. Restart services
-
-Restart `apache` and `postgres` for the new certificate to take effect. 
-Typically this should be done in conjunction with a DNS switch to ensure 
-uninterrupted operation of DataONE services.
-
-New Certifcate Details:
-
-EOF1
-
-$(openssl x509 -text -noout -in ${NEWCERT}) >> ${MSGF}
-
-echo " " >> ${MSGF}
-
-for ADDRS in $(cat /etc/letsencrypt/notify-users.txt); do
-  cat ${MSGF} | mailx -s "ACTION NEEDED: Certbot update on $(hostname)"\
-    -S smtp="mail-unm-1.dataone.org" ${ADDRS}
-done
-rm ${MSGF}
 ```
+TODO: Write this script to send a notification email out
+```
+
 
 ## Apache Configuration
 
@@ -220,47 +184,24 @@ Apache configuration for HTTP is a little more convoluted as special provision m
 ```
 
 
-## Certificate Distribution
-
-After the new certificate is generated on the primary host, it is necessary to distribute the certificate to the other servers. Accounts have been setup for this operation to be run over rsync:
-
-```bash
-# Assumes that the primary server is cn-ucsb-1.dataone.org
-# set name of user to use
-RSUSER=$(cat /etc/letsencrypt/sync-user.txt)
-
-# Copy certs and config to cn-unm-1
-sudo rsync -avu \
-  --rsync-path="/home/rsync_user/bin/rsync-wrapper.sh" \
-  -e "ssh -i /home/rsync_user/.ssh/id_rsa -l rsync_user" \
-  /etc/letsencrypt/*  \
-  rsync_user@cn-stage-unm-1.test.dataone.org:/etc/letsencrypt/
-
-# Copy certs and config to cn-orc-1  
-sudo rsync -avu \
-  --rsync-path="/home/${RSUSER}/bin/rsync-wrapper.sh" \
-  -e "ssh -i /home/${RSUSER}/.ssh/id_rsa -l ${RSUSER}" \
-  /etc/letsencrypt/*  \
-  ${RSUSER}@cn-stage-orc-1.test.dataone.org:/etc/letsencrypt/
-
-```
-
-### Postgres
+## Postgres
 
 `Postgres` is configured to use the server certificate and expects the certificate and key to be located in `/var/lib/postgresql/9.3/main/` (Note that "9.3" is the current version og postgres installed. The actual location may change in the future).
 
-After the certificates have been synchronized from the primary host, the cert needs to be copied to the location expected by `postgres`:
+Symbolic links may be used to refer to the actual certificate location. Replace the existing `server.crt` and `server.key` for postgress with:
 
 ```bash
-CERTNAME="cn.dataone.org"
+PROPERTIES="/etc/dataone/node.properties"
+THIS_ENVIRONMENT=$(grep "^cn.router.hostname=" ${PROPERTIES} | cut -d'=' -f2)
+CERTS="/etc/letsencrypt/live/${THIS_ENVIRONMENT}"
 sudo mv /var/lib/postgresql/9.3/main/server.crt "/var/lib/postgresql/9.3/main/server.crt.$(date +%Y%m%d)"
 sudo mv /var/lib/postgresql/9.3/main/server.key "/var/lib/postgresql/9.3/main/server.key.$(date +%Y%m%d)"
-sudo cp /etc/letsencrypt/live/${CERTNAME}/fullchain.pem /var/lib/postgresql/9.3/main/server.crt
-sudo cp /etc/letsencrypt/live/${CERTNAME}/privkey.pem /var/lib/postgresql/9.3/main/server.key
-sudo chown postgres:postgres /var/lib/postgresql/9.3/main/server.crt
-sudo chown postgres:postgres /var/lib/postgresql/9.3/main/server.key
-sudo chmod 0600 /var/lib/postgresql/9.3/main/server.key
+sudo ln -s "${CERTS}/cert.pem" /var/lib/postgresql/9.3/main/server.crt
+sudo ln -s "${CERTS}/privkey.pem" /var/lib/postgresql/9.3/main/server.key
 ```
+
+The linked files will survive a refresh of the certificates, so this only needs to be done once.
+
 
 ### DataONE Portal Configuration
 
@@ -270,7 +211,7 @@ restart tomcat
 
 ### Service Restarts
 
-After the new certificate has been distributed it is necessary to restart `apache` and `postgres` to pick up the new certificate:
+After the new certificate has been distributed it is necessary to restart `apache2`, `postgresql`, and `tomcat7` to pick up the new certificate:
 
 ```bash
 # Verify apache configuration is OK
@@ -278,6 +219,9 @@ sudo apache2ctl -t
 sudo service apache2 restart
 sudo service postgres restart
 ```
+
+TODO: refer to procedure for tomcat restart on CNs
+
 
 ## Verification
 
@@ -290,6 +234,7 @@ Verification that the new certificate basically comes down to three checks:
     ```bash
     sudo service apache2 status
     sudo service postgres status
+    sudo service tomcat7 status
     ```
 
   * Is a listener on the expected port?
@@ -297,7 +242,7 @@ Verification that the new certificate basically comes down to three checks:
     ```bash
     sudo netstat -tulpn
     ```
-  
+
 2. Verify the new certificate is being used
 
    The following command run from the command line will show the certificate being used by the server in its plain text form:
@@ -310,3 +255,4 @@ Verification that the new certificate basically comes down to three checks:
 3. Verify that a client can connect as expected
 
    Use a web browser to check the server responds as expected. Use a DataONE client to interact with the server.
+
