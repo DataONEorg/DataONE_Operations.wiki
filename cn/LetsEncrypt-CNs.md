@@ -42,7 +42,7 @@ sudo setfacl -Rdm g:${RSUSER}:rw /var/www/.well-known/acme-challenge/
 sudo chmod g+s /var/www/.well-known/acme-challenge/
 ```
 
-Apache must be configured to not redirect the verification address in the `.well-known` folder:
+Apache must be configured to not redirect the verification address in the `.well-known` folder. The following example is for `cn-stage-ucsb-1.test.dataone.org`. Adjust `ServerName`, `ServerAlias`, and `RedirectMatch` with appropriate values for the respective environment and host:
 
 ```
 <VirtualHost *:80>
@@ -58,7 +58,7 @@ Apache must be configured to not redirect the verification address in the `.well
   CustomLog ${APACHE_LOG_DIR}/access.log combined
 
   # Redirect all traffic except certbot to HTTPS
-  RedirectMatch ^/(?!.well-known)(.*) https://cn.dataone.org/$1
+  RedirectMatch ^/(?!.well-known)(.*) https://cn-stage.test.dataone.org/$1
 </VirtualHost>
 ```
 
@@ -224,24 +224,36 @@ HOSTS=$(grep "^environment.hosts=" ${PROPERTIES} | cut -d'=' -f2)
 THIS_HOST=$(hostname -f)
 THIS_ENVIRONMENT=$(grep "^cn.router.hostname=" ${PROPERTIES} | cut -d'=' -f2)
 
-#Set permissions for ssl-cert group access
-chgrp -R ssl-cert /etc/letsencrypt/archive
-chmod g+rx /etc/letsencrypt/archive
-chgrp -R ssl-cert /etc/letsencrypt/live
-chmod g+rx /etc/letsencrypt/live
-#This is needed for Postgres to start:
-chmod 0640 /etc/letsencrypt/archive/${THIS_ENVIRONMENT}/privkey*
+echo "Useing variables:"
+echo "RSUSER = ${RSUSER}"
+echo "HOSTS = ${HOSTS}"
+echo "THIS_HOST = ${THIS_HOST}"
+echo "THIS_ENVIRONMENT = ${THIS_ENVIRONMENT}"
+echo
+read -p "Does this look OK (y/n)?" -n 1 -r
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+  #Set permissions for ssl-cert group access
+  echo "Setting permissions on certificates..."
+  chgrp -R ssl-cert /etc/letsencrypt/archive
+  chmod g+rx /etc/letsencrypt/archive
+  chgrp -R ssl-cert /etc/letsencrypt/live
+  chmod g+rx /etc/letsencrypt/live
+  #This is needed for Postgres to start:
+  chmod 0640 /etc/letsencrypt/archive/${THIS_ENVIRONMENT}/privkey*
 
-#Synchronize with other servers
-for TARGET_HOST in ${HOSTS}; do
-  if [ "${TARGET_HOST}" != "${THIS_HOST}" ]; then
-    echo "Syncing certificate info to ${TARGET_HOST}"
-    rsync -avu --rsync-path="/home/${RSUSER}/bin/rsync-wrapper.sh" \
-      -e "ssh -i /home/${RSUSER}/.ssh/id_rsa -l ${RSUSER}" \
-      /etc/letsencrypt/*  \
-      ${RSUSER}@${TARGET_HOST}:/etc/letsencrypt/
-  fi
-done
+  #Synchronize with other servers
+  for TARGET_HOST in ${HOSTS}; do
+    if [ "${TARGET_HOST}" != "${THIS_HOST}" ]; then
+      echo "Syncing certificate info to ${TARGET_HOST}"
+      rsync -avu --rsync-path="/home/${RSUSER}/bin/rsync-wrapper.sh" \
+        -e "ssh -i /home/${RSUSER}/.ssh/id_rsa -l ${RSUSER}" \
+        /etc/letsencrypt/*  \
+        ${RSUSER}@${TARGET_HOST}:/etc/letsencrypt/
+    fi
+  done
+else
+  echo "Aborting."
+fi
 
 ```
 
