@@ -2,8 +2,6 @@
 
 See also [[Connectivity and Certificates|CN_connectivity]]
 
-[[_TOC_]]
-
 ## 1. Preparation
 
 ### 1.1. Install Certbot
@@ -145,7 +143,7 @@ EOF
 
 ## 2. Certificate Generation
 
-The server certificate must have a primary subject of the primary CN name and must also include as subject alternative names the host names of each CN participating in the environment. For example, the stage environment would include: `cn-stage.test.dataone.org`, `cn-stage-ucsb-1.test.dataone.org`, `cn-stage-orc-1.test.dataone.org`, `cn-stage-unm-1.test.dataone.org`, and `cn-stage.test.dataone.org`.
+The server certificate must have a primary subject of the primary CN name and must also include as subject alternative names the host names of each CN participating in the environment. For example, the stage environment would include: `cn-stage.test.dataone.org`, `cn-stage-ucsb-1.test.dataone.org`, `cn-stage-orc-1.test.dataone.org`, and `cn-stage-unm-1.test.dataone.org`.
 
 Certificate generation is performed by `certbot` with the following command run on the primary host only (remove the `--dry-run` parameter to do an actual request):
 
