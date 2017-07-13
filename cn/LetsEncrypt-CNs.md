@@ -45,11 +45,11 @@ Apache must be configured to not redirect the verification address in the `.well
 ```
 <VirtualHost *:80>
   ###
-  # This config only comes into play when DNS for cn.dataone.org
+  # This config only comes into play when DNS for cn-stage.test.dataone.org
   # is pointing to this server
   ###
   ServerName cn.dataone.org
-  ServerAlias cn-ucsb-1.dataone.org
+  ServerAlias cn-stage-ucsb-1.dataone.org
   ServerAdmin administrator@dataone.org
   DocumentRoot /var/www/
   ErrorLog ${APACHE_LOG_DIR}/error.log
