@@ -1,6 +1,25 @@
 ![Search UI screenshot](https://github.com/NCEAS/metacatui/blob/master/screenshots/metacatui-dataone-1000w.png?raw=true)
 
 ## Updating the Search UI
+The Search UI for the `search.dataone.org` is hosted on three distributed machines, and all need to be upgraded individually:
+- `search-ucsb-1.dataone.org`
+- `search-orc-1.dataone.org`
+- `search-unm-1.dataone.org`
+
+For the DataONE test environments, all Search UIs are hosted on a single machine:
+- search.test.dataone.org
+
+This machine is configured to host the following virtual hosts:
+- `search-dev.test.dataone.org`
+- `search-dev-2.test.dataone.org`
+- `search-sandbox.test.dataone.org`
+- `search-sandbox-2.test.dataone.org`
+- `search-stage.test.dataone.org`
+- `search-stage-2.test.dataone.org`
+
+When upgrading the SearchUI software for each environment, it will be installed in the appropriate `DocumentRoot` configured for the virtual host
+
+## Upgrade steps
 1. Download the latest version of MetacatUI from https://github.com/NCEAS/metacatui/releases
      
      ```bash 
