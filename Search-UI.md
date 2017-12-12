@@ -7,7 +7,7 @@ The Search UI for the `search.dataone.org` is hosted on three distributed machin
 - `search-unm-1.dataone.org`
 
 For the DataONE test environments, all Search UIs are hosted on a single machine:
-- search.test.dataone.org
+- `search.test.dataone.org`
 
 This machine is configured to host the following virtual hosts:
 - `search-dev.test.dataone.org`
