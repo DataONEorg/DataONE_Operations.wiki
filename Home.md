@@ -11,6 +11,7 @@
 * [[CN_Hazelcast]]
 * [[LDAP on Coordinating Nodes|CN_LDAP_Operations]]
 * [[Solr on CNs|CN_solr]]
+* [[Updating the Search UI|Search-UI]]
 
 ## General Systems Topics
 
