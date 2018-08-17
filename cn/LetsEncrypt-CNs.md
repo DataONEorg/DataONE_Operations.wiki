@@ -32,11 +32,11 @@ cn.rsyncuser=rsync_user
 Before running the certificate generation command it is necessary to create the working folder that will be used for the verifications. Do the following on each CN:
 
 ```bash
-PROPERTIES="/etc/dataone/node.properties"
-RSUSER=$(grep "^cn.rsyncuser=" ${PROPERTIES} | cut -d'=' -f2)
-sudo mkdir -p /var/www/.well-known/acme-challenge
-sudo chown -R ${RSUSER}:${RSUSER} /var/www/.well-known/acme-challenge
-sudo setfacl -Rdm g:${RSUSER}:rw /var/www/.well-known/acme-challenge/
+PROPERTIES="/etc/dataone/node.properties";
+RSUSER=$(grep "^cn.rsyncuser=" ${PROPERTIES} | cut -d'=' -f2);
+sudo mkdir -p /var/www/.well-known/acme-challenge;
+sudo chown -R ${RSUSER}:${RSUSER} /var/www/.well-known/acme-challenge;
+sudo setfacl -Rdm g:${RSUSER}:rw /var/www/.well-known/acme-challenge/;
 sudo chmod g+s /var/www/.well-known/acme-challenge/
 ```
 
